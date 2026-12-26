@@ -15,7 +15,7 @@
 - Jamais de modification directe sur `main`.
 
 ## Sécurité
-- Aucune donnée de membre dans le dépôt, même dans les tests : utiliser des noms inventés.
+- Le dépôt est public : aucune donnée de membre dans le dépôt, même dans les tests : utiliser des noms inventés.
 - Aucune clé secrète dans le code. Seule la clé publique de Supabase peut y figurer.
 - Toute table a la sécurité par ligne (RLS) activée, avec accès réservé aux responsables autorisés.
 

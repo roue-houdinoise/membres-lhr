@@ -1,4 +1,4 @@
-# Seul le dossier "site" est publié ; docs/ et CLAUDE.md restent privés.
+# Seul le dossier "site" est publié, pas les documents du projet.
 [build]
   publish = "site"
 
