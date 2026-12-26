@@ -58,7 +58,7 @@ const Membres = (() => {
       bouton.type = "button";
       const nom = document.createElement("strong"), detail = document.createElement("span");
       nom.textContent = nomComplet(m);
-      detail.textContent = [m.gsm || m.telephone, m.localite].filter(Boolean).join(" · ");
+      detail.textContent = [m.gsm || m.telephone, m.localite, m.groupe && `Groupe ${m.groupe}`].filter(Boolean).join(" · ");
       bouton.append(nom, detail);
       bouton.addEventListener("click", () => ouvrir(m));
       li.append(bouton);
