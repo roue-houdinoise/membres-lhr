@@ -1,4 +1,4 @@
-# Seul le dossier "site" est publié ; docs/ et CLAUDE.md restent privés.
+# Seul le dossier "site" est publié, pas les documents du projet.
 [build]
   publish = "site"
 
@@ -9,3 +9,4 @@
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "no-referrer"
     X-Robots-Tag = "noindex, nofollow"
+    Content-Security-Policy = "default-src 'self'; connect-src 'self' https://vlbbqnczhdwddmqvonjs.supabase.co; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"

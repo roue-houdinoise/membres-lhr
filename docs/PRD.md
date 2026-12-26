@@ -58,7 +58,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 | HTML, CSS, JavaScript | L'application, sans framework | 0 € |
 | Supabase (offre gratuite) | Base de données et comptes | 0 € |
 | Netlify (offre gratuite) | Mise en ligne et liens de test | 0 € |
-| GitHub (dépôt privé, compte personnel) | Sauvegarde du code | 0 € |
+| GitHub (dépôt public, sans aucune donnée de membre) | Sauvegarde du code | 0 € |
 
 Limites de Supabase gratuit : pas de sauvegarde automatique, et mise en pause après une semaine sans activité (à relancer à la main). L'export Excel sert de sauvegarde. L'offre payante, à partir de 25 $ par mois, supprime ces limites.
 
