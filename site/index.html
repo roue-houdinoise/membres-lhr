@@ -4,8 +4,43 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>La Roue Houdinoise</title>
-<style>body{font:18px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:90vh;margin:1rem;text-align:center;color:#1c2321}</style>
+<title>Membres – La Roue Houdinoise</title>
+<link rel="stylesheet" href="style.css">
 </head>
-<body><main><h1>La Roue Houdinoise</h1><p>Application des membres en construction.</p></main></body>
+<body>
+<header>
+  <h1>La Roue Houdinoise</h1>
+  <button type="button" id="deconnexion" hidden>Se déconnecter</button>
+</header>
+<main>
+  <p id="chargement">Chargement…</p>
+
+  <form id="connexion" class="carte" hidden>
+    <h2>Connexion</h2>
+    <p class="aide">Espace réservé aux responsables du club.</p>
+    <label for="email">E-mail</label>
+    <input id="email" type="email" required autocomplete="username" autocapitalize="none">
+    <label for="motdepasse">Mot de passe</label>
+    <input id="motdepasse" type="password" required autocomplete="current-password">
+    <p id="erreur" class="erreur" role="alert"></p>
+    <button class="principal" id="valider">Se connecter</button>
+  </form>
+
+  <section id="refus" class="carte" hidden>
+    <h2 id="refus-titre"></h2>
+    <p id="refus-texte"></p>
+    <button type="button" id="reessayer">Réessayer</button>
+  </section>
+
+  <section id="accueil" class="carte" hidden>
+    <h2>Bienvenue</h2>
+    <p>Vous êtes connecté avec <strong id="qui"></strong>.</p>
+    <p class="aide">La gestion des membres arrive à la prochaine étape.</p>
+  </section>
+</main>
+<noscript>Cette application a besoin de JavaScript.</noscript>
+<script src="vendor/supabase-2.121.0.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
 </html>
