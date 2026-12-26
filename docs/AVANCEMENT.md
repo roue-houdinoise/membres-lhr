@@ -13,8 +13,8 @@
 Le prototype club-velo.zip n'est pas mis en ligne ; il servira de base à l'étape 5.
 
 ## Phases de l'étape 5
-1. Connexion sécurisée : codée, à tester par l'utilisateur
-2. Fiches des membres
+1. Connexion sécurisée : validée et en ligne le 26/12/2026
+2. Fiches des membres : plan à valider
 3. Affiliations et cotisations par année (dont ajouts en 2026)
 4. Années à venir : renouvellement et tarifs
 5. Import de départ et export Excel
