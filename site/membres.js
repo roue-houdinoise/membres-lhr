@@ -2,38 +2,46 @@
 // Liste et fiches des membres
 const Membres = (() => {
   const $ = (id) => document.getElementById(id);
+  const { simple, chiffres, element, messageErreur, lireTout, demander, quitterSansEnregistrer, aujourdhui } = Outils;
   const CHAMPS = ["nom", "prenom", "date_naissance", "lieu_naissance", "sexe", "gsm", "telephone", "email", "rue",
     "numero", "boite", "code_postal", "localite", "date_adhesion", "groupe", "contact_urgence", "remarques"];
   const form = $("formulaire");
   let membres = [], ouvert = null, depart = "", tour = 0;
+  const annee = () => Number($("annee").value);
 
-  const simple = (t) => String(t ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
-  const chiffres = (t) => String(t ?? "").replace(/\D/g, "");
   const nomComplet = (m) => m.nom + " " + m.prenom;
   const ordre = new Intl.Collator("fr", { sensitivity: "base" });
-
-  function messageErreur(e) {
-    if (e.code === "42501" || e.code === "PGRST301" || e.code === "PGRST303")
-      return "Votre accès a expiré ou n'est plus autorisé. Déconnectez-vous, puis reconnectez-vous.";
-    return "L'opération a échoué. Vérifiez votre accès à internet, puis réessayez.";
-  }
 
   async function charger() {
     const ceTour = ++tour;
     if (!membres.length && !$("info").textContent) $("info").textContent = "Chargement des membres…";
-    const { data, error } = await db.from("membres").select("*").limit(1000);
+    const [m, a] = await Promise.all([lireTout("membres"), lireTout("affiliations")]);
     if (ceTour !== tour) return;
-    if (error) { $("info").textContent = messageErreur(error); return; }
+    if (m.error || a.error) { $("info").textContent = messageErreur(m.error || a.error); return; }
     if ($("info").textContent.startsWith("Chargement")) $("info").textContent = "";
-    membres = data.sort((a, b) => ordre.compare(a.nom, b.nom) || ordre.compare(a.prenom, b.prenom));
+    Affiliations.definir(a.data);
+    remplirAnnees();
+    membres = m.data.sort((a, b) => ordre.compare(a.nom, b.nom) || ordre.compare(a.prenom, b.prenom));
     dessiner();
+    if ($("fiche").open) dessinerHistorique();
+  }
+
+  // Années déjà utilisées, année en cours et année suivante
+  function remplirAnnees() {
+    const enCours = new Date().getFullYear(), choisie = annee() || enCours;
+    const annees = [...new Set([...Affiliations.annees(), enCours, enCours + 1, choisie])].sort((a, b) => b - a);
+    $("annee").replaceChildren(...annees.map((n) => new Option(n, n)));
+    $("annee").value = choisie;
   }
 
   function vider() {
     tour++;
     membres = []; ouvert = null;
     form.reset();
-    $("recherche").value = ""; $("info").textContent = "";
+    Affiliations.vider();
+    $("annee").replaceChildren();
+    for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe"]) $(id).value = "";
+    $("info").textContent = ""; $("historique").replaceChildren();
     if ($("question").open) $("question").close();
     if ($("fiche").open) $("fiche").close();
     dessiner();
@@ -43,7 +51,14 @@ const Membres = (() => {
     const mots = simple($("recherche").value).split(" ").filter(Boolean);
     const numero = chiffres($("recherche").value);
     const estNumero = numero.length >= 3 && !/[a-z@]/i.test($("recherche").value);
+    const etat = $("filtre-etat").value, type = $("filtre-type").value, statut = $("filtre-statut").value, groupe = $("filtre-groupe").value;
     return membres.filter((m) => {
+      const a = Affiliations.pour(m.id, annee());
+      if (etat === "affilie" && !a || etat === "non" && a || etat === "paye" && !a?.paye || etat === "apayer" && (!a || a.paye)) return false;
+      if (type && a?.type !== type) return false;
+      // Le comité fait partie de l'assemblée générale
+      if (statut === "ag" ? !["ag", "comite"].includes(a?.statut) : statut && a?.statut !== statut) return false;
+      if (groupe && String(m.groupe ?? "aucun") !== groupe) return false;
       if (estNumero && [m.gsm, m.telephone].some((t) => chiffres(t).includes(numero))) return true;
       const texte = simple([m.nom, m.prenom, m.email, m.gsm, m.telephone].join(" "));
       return mots.every((mot) => texte.includes(mot));
@@ -53,19 +68,48 @@ const Membres = (() => {
   function dessiner() {
     const vus = trouver();
     $("nombre").textContent = vus.length === membres.length ? `(${membres.length})` : `(${vus.length} sur ${membres.length})`;
+    const affiliations = membres.map((m) => Affiliations.pour(m.id, annee())).filter(Boolean);
+    const payes = affiliations.filter((a) => a.paye).length;
+    $("nb-affilies").textContent = affiliations.length;
+    $("nb-payes").textContent = payes;
+    $("nb-apayer").textContent = affiliations.length - payes;
     $("liste").replaceChildren(...vus.map((m) => {
-      const li = document.createElement("li"), bouton = document.createElement("button");
+      const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee());
       bouton.type = "button";
-      const nom = document.createElement("strong"), detail = document.createElement("span");
-      nom.textContent = nomComplet(m);
-      detail.textContent = [m.gsm || m.telephone, m.localite, m.groupe && `Groupe ${m.groupe}`].filter(Boolean).join(" · ");
-      bouton.append(nom, detail);
+      bouton.append(element("strong", nomComplet(m)),
+        element("span", [m.gsm || m.telephone, m.localite, m.groupe && `Groupe ${m.groupe}`].filter(Boolean).join(" · ")),
+        a ? element("span", `${Affiliations.TYPES[a.type]} · ${Affiliations.STATUTS[a.statut]}`) : "",
+        element("span", a ? (a.paye ? "Payé" : "À payer") : `Non affilié en ${annee()}`, "etat " + (a ? (a.paye ? "paye" : "apayer") : "")));
       bouton.addEventListener("click", () => ouvrir(m));
       li.append(bouton);
       return li;
     }));
     $("vide").hidden = vus.length > 0;
-    $("vide").textContent = membres.length ? "Aucun membre ne correspond à cette recherche." : "Aucun membre pour l'instant.";
+    $("vide").textContent = membres.length ? "Aucun membre ne correspond à cette recherche ou à ces filtres." : "Aucun membre pour l'instant.";
+  }
+
+  // Affiliations du membre dont la fiche est ouverte
+  function dessinerHistorique(message) {
+    const m = ouvert, bloc = $("historique");
+    bloc.hidden = !m;
+    if (!m) return;
+    const apres = (texte) => { charger().then(() => { if ($("fiche").open && ouvert === m) dessinerHistorique(texte); }); };
+    const bouton = (texte, classe, n) => {
+      const b = element("button", texte, classe);
+      b.type = "button";
+      b.addEventListener("click", () => Affiliations.ouvrir(m, n, apres));
+      return b;
+    };
+    const lignes = Affiliations.de(m.id).map((a) => {
+      const b = bouton("", "ligne", a.annee);
+      b.append(element("strong", String(a.annee)), element("span", Affiliations.etat(a), "etat " + (a.paye ? "paye" : "apayer")),
+        element("span", Affiliations.resume(a)));
+      return b;
+    });
+    const info = element("p", message, "info");
+    info.setAttribute("role", "status");
+    bloc.replaceChildren(element("h3", "Affiliations"), info, ...lignes,
+      Affiliations.pour(m.id, annee()) ? "" : bouton(`Affilier pour ${annee()}`, "principal", annee()));
   }
 
   function lire() {
@@ -87,27 +131,14 @@ const Membres = (() => {
     $("fiche-titre").textContent = m ? nomComplet(m) : "Nouveau membre";
     $("supprimer").hidden = !m;
     $("fiche-erreur").textContent = ""; $("info").textContent = "";
+    dessinerHistorique();
     $("fiche").showModal();
     $("fiche").scrollTop = 0;
   }
 
-  // Pose une question et attend la réponse (vrai = oui)
-  function demander(titre, texte, oui, non, danger) {
-    $("question-titre").textContent = titre;
-    $("question-texte").textContent = texte;
-    $("question-oui").textContent = oui;
-    $("question-oui").className = danger ? "danger" : "principal";
-    $("question-non").textContent = non;
-    const d = $("question");
-    d.returnValue = "";
-    d.showModal();
-    $("question-non").focus();
-    return new Promise((ok) => d.addEventListener("close", () => ok(d.returnValue === "oui"), { once: true }));
-  }
-
   async function quitter() {
     if (JSON.stringify(lire()) !== depart &&
-      !(await demander("Quitter sans enregistrer ?", "Vos modifications seront perdues.", "Quitter", "Continuer la fiche", true))) return;
+      !(await quitterSansEnregistrer())) return;
     $("fiche").close();
   }
 
@@ -118,8 +149,7 @@ const Membres = (() => {
     if (!v.prenom) return erreur("prenom", "Indiquez le prénom.");
     for (const [c, l] of [["date_naissance", "de naissance"], ["date_adhesion", "d'adhésion"]])
       if (!form.elements[c].validity.valid) return erreur(c, `La date ${l} n'est pas valide.`);
-    const aujourdhui = new Date().toLocaleDateString("sv-SE");
-    if (v.date_naissance > aujourdhui) return erreur("date_naissance", "La date de naissance est dans le futur.");
+    if (v.date_naissance > aujourdhui()) return erreur("date_naissance", "La date de naissance est dans le futur.");
     if (!form.elements.email.validity.valid) return erreur("email", "L'adresse e-mail n'est pas valide.");
     return true;
   }
@@ -151,12 +181,16 @@ const Membres = (() => {
     }
     $("fiche").close();
     $("info").textContent = `${nomComplet(v)} : fiche enregistrée.`;
-    charger();
+    await charger();
+    // Un nouveau membre peut être affilié tout de suite
+    const cree = !m && membres.find((x) => x.id === data[0].id);
+    if (cree && !document.querySelector("dialog[open]"))
+      Affiliations.ouvrir(cree, annee(), (texte) => { if (texte) $("info").textContent = `${nomComplet(cree)} : ${texte}`; charger(); }, true);
   }
 
   async function supprimer() {
     const m = ouvert;
-    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche sera effacée définitivement. Cette action ne peut pas être annulée.",
+    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche et toutes ses affiliations seront effacées définitivement. Cette action ne peut pas être annulée.",
       "Supprimer définitivement", "Garder la fiche", true))) return;
     occupe(true);
     const { error } = await db.from("membres").delete().eq("id", m.id);
@@ -172,10 +206,8 @@ const Membres = (() => {
   $("supprimer").addEventListener("click", supprimer);
   $("annuler").addEventListener("click", quitter);
   $("fiche").addEventListener("cancel", (e) => { e.preventDefault(); if (!$("annuler").disabled) quitter(); });
-  $("question-oui").addEventListener("click", () => $("question").close("oui"));
-  $("question-non").addEventListener("click", () => $("question").close("non"));
   $("ajouter").addEventListener("click", () => ouvrir(null));
-  $("recherche").addEventListener("input", dessiner);
+  for (const id of ["recherche", "annee", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe"]) $(id).addEventListener("input", dessiner);
 
   return { charger, vider };
 })();

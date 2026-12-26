@@ -37,8 +37,23 @@
       <h2>Membres <span id="nombre" class="aide"></span></h2>
       <button type="button" class="principal" id="ajouter">+ Ajouter</button>
     </div>
+    <div class="ligne-annee">
+      <label for="annee">Année</label>
+      <select id="annee"></select>
+    </div>
+    <dl class="compteurs">
+      <div><dt>Affiliés</dt><dd id="nb-affilies">0</dd></div>
+      <div><dt>Payés</dt><dd id="nb-payes">0</dd></div>
+      <div><dt>À payer</dt><dd id="nb-apayer">0</dd></div>
+    </dl>
     <label for="recherche">Rechercher</label>
     <input id="recherche" type="search" placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
+    <div class="filtres">
+      <div><label for="filtre-etat">Affiliation</label><select id="filtre-etat"><option value="">Tous</option><option value="affilie">Affiliés</option><option value="paye">Payés</option><option value="apayer">À payer</option><option value="non">Non affiliés</option></select></div>
+      <div><label for="filtre-type">Type</label><select id="filtre-type"><option value="">Tous</option><option value="cycliste">Cyclistes</option><option value="sympathisant">Sympathisants</option></select></div>
+      <div><label for="filtre-statut">Statut</label><select id="filtre-statut"><option value="">Tous</option><option value="simple">Membres simples</option><option value="ag">Assemblée générale + comité</option><option value="comite">Comité</option></select></div>
+      <div><label for="filtre-groupe">Groupe</label><select id="filtre-groupe"><option value="">Tous</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="aucun">Sans groupe</option></select></div>
+    </div>
     <p id="info" class="info" role="status"></p>
     <ul id="liste"></ul>
     <p id="vide" class="aide" hidden></p>
@@ -48,6 +63,7 @@
 <dialog id="fiche" aria-labelledby="fiche-titre">
   <form id="formulaire" novalidate>
     <h2 id="fiche-titre"></h2>
+    <div id="historique" hidden></div>
     <fieldset><legend>Identité</legend>
       <div><label for="f-nom">Nom *</label><input id="f-nom" name="nom" type="text" maxlength="200" autocomplete="off" required></div>
       <div><label for="f-prenom">Prénom *</label><input id="f-prenom" name="prenom" type="text" maxlength="200" autocomplete="off" required></div>
@@ -85,6 +101,33 @@
   </form>
 </dialog>
 
+<dialog id="affiliation" class="moyen" aria-labelledby="affil-titre">
+  <form id="affil-form" novalidate>
+    <h2 id="affil-titre"></h2>
+    <p id="affil-fin" class="aide"></p>
+    <fieldset>
+      <div><label for="a-type">Type</label><select id="a-type" name="type"><option value="cycliste">Cycliste</option><option value="sympathisant">Sympathisant</option></select></div>
+      <div><label for="a-statut">Statut</label><select id="a-statut" name="statut"><option value="simple">Membre simple</option><option value="ag">Assemblée générale</option><option value="comite">Comité</option></select></div>
+      <div><label for="a-cotisation">Cotisation (€)</label><input id="a-cotisation" name="cotisation" inputmode="decimal" autocomplete="off" maxlength="12"></div>
+    </fieldset>
+    <fieldset><legend>Équipement (facultatif)</legend>
+      <div><label for="a-equipement">Description</label><input id="a-equipement" name="equipement" placeholder="Ex. maillot manches courtes" autocomplete="off" maxlength="200"></div>
+      <div><label for="a-montant">Montant (€)</label><input id="a-montant" name="montant_equipement" inputmode="decimal" autocomplete="off" maxlength="12"></div>
+    </fieldset>
+    <p id="affil-total" class="total" role="status"></p>
+    <fieldset><legend>Paiement</legend>
+      <div><label for="a-paye">État</label><select id="a-paye" name="paye"><option value="non">À payer</option><option value="oui">Payé</option></select></div>
+      <div id="bloc-date"><label for="a-date">Date de paiement</label><input id="a-date" name="date_paiement" type="date" min="2000-01-01"></div>
+    </fieldset>
+    <p id="affil-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="affil-enregistrer">Enregistrer</button>
+      <button type="button" id="affil-annuler">Annuler</button>
+      <button type="button" id="affil-retirer" class="danger">Retirer cette affiliation</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -96,6 +139,8 @@
 <noscript>Cette application a besoin de JavaScript.</noscript>
 <script src="vendor/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
+<script src="outils.js"></script>
+<script src="affiliations.js"></script>
 <script src="membres.js"></script>
 <script src="app.js"></script>
 </body>

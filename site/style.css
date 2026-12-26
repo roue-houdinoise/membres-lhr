@@ -47,3 +47,27 @@ fieldset > div { min-width: 0; }
 .actions { display: grid; gap: .6rem; margin-top: 1rem; }
 .actions .principal { margin: 0; }
 .danger { color: var(--rouge); border-color: var(--rouge); font-weight: 600; }
+
+/* Affiliations et cotisations */
+.ligne-annee { display: flex; align-items: center; gap: .8rem; margin-top: 1rem; }
+.ligne-annee label { margin: 0; }
+.ligne-annee select { width: auto; font-weight: 700; }
+.compteurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; margin: 1rem 0 0; }
+.compteurs div { padding: .6rem .8rem; background: #fff; border-radius: 8px; }
+.compteurs dt { color: #55605b; font-size: .95rem; }
+.compteurs dd { margin: 0; font-size: 1.5rem; font-weight: 700; }
+.filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(45%, 200px), 1fr)); gap: 0 .6rem; }
+.filtres > div { min-width: 0; }
+.filtres label { font-size: .95rem; }
+#liste .etat, .ligne .etat { font-weight: 600; }
+#liste .paye, .ligne .paye { color: #166534; }
+#liste .apayer, .ligne .apayer { color: #b45309; }
+dialog.moyen { width: min(560px, 100vw - 1rem); }
+#historique { margin-bottom: .5rem; padding: .2rem 1rem 1rem; background: var(--fond); border-radius: 10px; }
+#historique h3 { margin: .6rem 0; color: var(--vert); font-size: 1rem; }
+#historique .info { margin: 0 0 .6rem; }
+.ligne { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin-bottom: .5rem; padding: .6rem .8rem; text-align: left; border-color: #dde3e0; }
+.ligne span:last-child { grid-column: 1 / -1; color: #55605b; font-size: .95rem; overflow-wrap: anywhere; }
+.ligne .etat { text-align: right; }
+#historique .principal { margin-top: .3rem; }
+.total { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 700; }

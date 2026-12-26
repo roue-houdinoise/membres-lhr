@@ -19,7 +19,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
 - **Type** : cycliste ou sympathisant.
-- **Statut** : membre simple, membre de l'assemblée générale ou membre du comité. Un membre du comité fait aussi partie de l'assemblée générale (à confirmer).
+- **Statut** : membre simple, membre de l'assemblée générale ou membre du comité. Un membre du comité fait aussi partie de l'assemblée générale.
 - Le type et le statut sont enregistrés par année, pour garder l'historique.
 - **Inscription avec ou sans équipement** : la cotisation et l'équipement sont deux montants séparés, additionnés dans un total.
 - **Montants proposés, modifiables** : cycliste 40 €, sympathisant 15 €, maillot manches courtes 35 €. Exemple : 40 € + 35 € = 75 €.
