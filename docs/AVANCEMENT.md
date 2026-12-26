@@ -9,13 +9,13 @@
 | 5. Construire | En cours, voir les phases | 26/12/2026 |
 | 6. Mettre en ligne | À faire | |
 
-À confirmer : qui utilise l'app et avec quels droits ; comité inclus dans l'AG ; les 114 membres comptés payés en 2026.
+Confirmé : le comité fait partie de l'assemblée générale. À confirmer : les 114 membres comptés payés en 2026.
 Le prototype club-velo.zip n'est pas mis en ligne ; il servira de base à l'étape 5.
 
 ## Phases de l'étape 5
 1. Connexion sécurisée : validée et en ligne le 26/12/2026
 2. Fiches des membres : validées et en ligne le 26/12/2026. Fiches inventées à supprimer avant l'import
-3. Affiliations et cotisations par année (dont ajouts en 2026) : plan à valider
+3. Affiliations et cotisations par année : codées, à tester
 4. Années à venir : renouvellement et tarifs
 5. Import de départ et export Excel
 
