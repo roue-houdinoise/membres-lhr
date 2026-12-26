@@ -1,0 +1,11 @@
+.env
+.env.*
+node_modules/
+.netlify/
+.DS_Store
+# Jamais de données de membres dans le dépôt
+*.xlsx
+*.xls
+*.csv
+*.pdf
+donnees/

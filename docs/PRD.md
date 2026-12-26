@@ -1,0 +1,66 @@
+# PRD – Membres La Roue Houdinoise
+
+*Version à valider, 26/12/2026. Les points marqués « à confirmer » sont des hypothèses.*
+
+## Objectif
+Remplacer le fichier Excel des membres par une application en ligne qui montre, pour chaque année, qui est affilié et qui a payé.
+
+## Utilisateurs finaux
+- **Responsables du club** (à confirmer : vous et quelques membres du comité, tous avec les mêmes droits). Aujourd'hui, il faut recopier un onglet Excel chaque année et plusieurs copies du fichier circulent.
+- Les membres du club n'ont pas accès à l'application.
+
+## Fonctionnalités V1
+1. **Connexion sécurisée** : seuls les responsables autorisés voient les données.
+2. **Fiches des membres** : ajouter, modifier, supprimer et rechercher. Chaque fiche reprend les informations de l'Excel (coordonnées, naissance, contact d'urgence, groupe, FBC).
+3. **Affiliation par année** : type, statut, cotisation, équipement et paiement. On choisit l'année à l'écran et on peut y ajouter un membre à tout moment, y compris en 2026 après l'import.
+4. **Cotisations des années à venir** : ouvrir 2027, 2028, etc., renouveler les membres qui restent, fixer les tarifs de l'année et voir qui doit encore payer.
+5. **Import de départ et export Excel** : reprise de la liste actuelle, puis export servant de sauvegarde.
+
+## Règles
+- **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
+- **Type** : cycliste ou sympathisant.
+- **Statut** : membre simple, membre de l'assemblée générale ou membre du comité. Un membre du comité fait aussi partie de l'assemblée générale (à confirmer).
+- Le type et le statut sont enregistrés par année, pour garder l'historique.
+- **Inscription avec ou sans équipement** : la cotisation et l'équipement sont deux montants séparés, additionnés dans un total.
+- **Montants proposés, modifiables** : cycliste 40 €, sympathisant 15 €, maillot manches courtes 35 €. Exemple : 40 € + 35 € = 75 €.
+- **Ajout en 2026** : nouvelle fiche, ou membre existant retrouvé par la recherche pour éviter les doublons. L'affiliation est « à payer » tant que le paiement n'est pas noté.
+- **Années à venir** : aucune limite d'année. Le renouvellement reprend le type et le statut de l'année précédente, sans équipement, et place les membres choisis « à payer ».
+- **Tarifs par année** : changer le tarif 2027 ne modifie pas les montants de 2026.
+- **Paiement anticipé** : une cotisation 2027 peut être notée dès décembre 2026. Elle vaut du 01/01/2027 au 31/12/2027.
+- Un membre non renouvelé devient « ancien membre » et garde son historique. La suppression définitive reste possible.
+
+## Données de départ
+- La liste 2025 (114 membres) devient la liste de décembre 2026.
+- Les 114 membres reçoivent une affiliation 2026 « payée », valable jusqu'au 31/12/2026.
+- Les paiements notés pour 2025 sont repris comme historique (93 payés, 21 non payés).
+- Pour 2026, le montant et la date de paiement restent vides : ils ne sont pas connus.
+- Les noms de villes écrits de plusieurs façons sont harmonisés, après votre accord sur la liste des corrections.
+
+## Hors cadre
+- Présences aux sorties et cadeau d'assiduité (30 présences)
+- Envoi d'e-mails de rappel
+- Bulletins d'adhésion en PDF
+- Accès des membres à leur propre fiche
+- Paiement en ligne
+- Stock et commandes d'équipements
+
+## V2
+À choisir après quelques semaines d'utilisation. Candidats : bulletins PDF préremplis, liste de signatures pour l'assemblée générale, présences aux sorties.
+
+## Niveau d'ambition
+- Environ 115 membres et quelques responsables.
+- Perdre les données serait grave : il faut une sauvegarde régulière.
+- Données personnelles (naissance, adresse, contact d'urgence) : jamais dans GitHub, accès limité aux responsables.
+
+## Stack
+| Brique | Rôle | Coût |
+|---|---|---|
+| HTML, CSS, JavaScript | L'application, sans framework | 0 € |
+| Supabase (offre gratuite) | Base de données et comptes | 0 € |
+| Netlify (offre gratuite) | Mise en ligne et liens de test | 0 € |
+| GitHub (dépôt privé, compte personnel) | Sauvegarde du code | 0 € |
+
+Limites de Supabase gratuit : pas de sauvegarde automatique, et mise en pause après une semaine sans activité (à relancer à la main). L'export Excel sert de sauvegarde. L'offre payante, à partir de 25 $ par mois, supprime ces limites.
+
+## Design
+Simple et lisible, en français, utilisable sur ordinateur et sur téléphone. Logo et couleurs du club si vous les fournissez.
