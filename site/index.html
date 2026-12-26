@@ -32,15 +32,71 @@
     <button type="button" id="reessayer">Réessayer</button>
   </section>
 
-  <section id="accueil" class="carte" hidden>
-    <h2>Bienvenue</h2>
-    <p>Vous êtes connecté avec <strong id="qui"></strong>.</p>
-    <p class="aide">La gestion des membres arrive à la prochaine étape.</p>
+  <section id="accueil" hidden>
+    <div class="barre">
+      <h2>Membres <span id="nombre" class="aide"></span></h2>
+      <button type="button" class="principal" id="ajouter">+ Ajouter</button>
+    </div>
+    <label for="recherche">Rechercher</label>
+    <input id="recherche" type="search" placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
+    <p id="info" class="info" role="status"></p>
+    <ul id="liste"></ul>
+    <p id="vide" class="aide" hidden></p>
+    <p class="aide pied">Connecté : <span id="qui"></span></p>
   </section>
 </main>
+<dialog id="fiche" aria-labelledby="fiche-titre">
+  <form id="formulaire" novalidate>
+    <h2 id="fiche-titre"></h2>
+    <fieldset><legend>Identité</legend>
+      <div><label for="f-nom">Nom *</label><input id="f-nom" name="nom" type="text" maxlength="200" autocomplete="off" required></div>
+      <div><label for="f-prenom">Prénom *</label><input id="f-prenom" name="prenom" type="text" maxlength="200" autocomplete="off" required></div>
+      <div><label for="f-date_naissance">Date de naissance</label><input id="f-date_naissance" name="date_naissance" type="date" maxlength="200" autocomplete="off" min="1900-01-01"></div>
+      <div><label for="f-lieu_naissance">Lieu de naissance</label><input id="f-lieu_naissance" name="lieu_naissance" type="text" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-sexe">Sexe</label><select id="f-sexe" name="sexe"><option value="">Non précisé</option><option value="H">Homme</option><option value="F">Femme</option></select></div>
+    </fieldset>
+    <fieldset><legend>Contact</legend>
+      <div><label for="f-gsm">GSM</label><input id="f-gsm" name="gsm" type="tel" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-telephone">Téléphone</label><input id="f-telephone" name="telephone" type="tel" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" maxlength="200" autocomplete="off" autocapitalize="none"></div>
+    </fieldset>
+    <fieldset><legend>Adresse</legend>
+      <div><label for="f-rue">Rue</label><input id="f-rue" name="rue" type="text" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-numero">Numéro</label><input id="f-numero" name="numero" type="text" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-boite">Boîte</label><input id="f-boite" name="boite" type="text" maxlength="200" autocomplete="off"></div>
+      <div><label for="f-code_postal">Code postal</label><input id="f-code_postal" name="code_postal" type="text" maxlength="200" autocomplete="off" inputmode="numeric"></div>
+      <div><label for="f-localite">Localité</label><input id="f-localite" name="localite" type="text" maxlength="200" autocomplete="off"></div>
+    </fieldset>
+    <fieldset><legend>Club</legend>
+      <div><label for="f-date_adhesion">Date d'adhésion</label><input id="f-date_adhesion" name="date_adhesion" type="date" maxlength="200" autocomplete="off" min="1900-01-01"></div>
+      <div><label for="f-groupe">Groupe de cyclistes</label><select id="f-groupe" name="groupe"><option value="">Aucun</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option></select></div>
+      <div class="case"><input id="f-fbc" name="fbc" type="checkbox"><label for="f-fbc">Affilié FBC</label></div>
+    </fieldset>
+    <fieldset><legend>Sécurité et remarques</legend>
+      <div><label for="f-contact_urgence">Téléphone du contact d'urgence</label><input id="f-contact_urgence" name="contact_urgence" type="tel" maxlength="200" autocomplete="off"></div>
+      <div class="large"><label for="f-remarques">Remarques</label><textarea id="f-remarques" name="remarques" rows="3" maxlength="2000"></textarea></div>
+    </fieldset>
+    <p id="fiche-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="enregistrer">Enregistrer</button>
+      <button type="button" id="annuler">Annuler</button>
+      <button type="button" id="supprimer" class="danger">Supprimer ce membre</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="question" class="petit" aria-labelledby="question-titre">
+  <h2 id="question-titre"></h2>
+  <p id="question-texte"></p>
+  <div class="actions">
+    <button type="button" id="question-oui"></button>
+    <button type="button" id="question-non"></button>
+  </div>
+</dialog>
 <noscript>Cette application a besoin de JavaScript.</noscript>
 <script src="vendor/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
+<script src="membres.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
