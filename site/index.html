@@ -40,16 +40,18 @@
     <div class="ligne-annee">
       <label for="annee">Année</label>
       <select id="annee"></select>
+      <button type="button" id="ouvrir-tarifs">Tarifs</button>
     </div>
     <dl class="compteurs">
       <div><dt>Affiliés</dt><dd id="nb-affilies">0</dd></div>
       <div><dt>Payés</dt><dd id="nb-payes">0</dd></div>
       <div><dt>À payer</dt><dd id="nb-apayer">0</dd></div>
     </dl>
+    <button type="button" id="renouveler" class="principal" hidden></button>
     <label for="recherche">Rechercher</label>
     <input id="recherche" type="search" placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
     <div class="filtres">
-      <div><label for="filtre-etat">Affiliation</label><select id="filtre-etat"><option value="">Tous</option><option value="affilie">Affiliés</option><option value="paye">Payés</option><option value="apayer">À payer</option><option value="non">Non affiliés</option></select></div>
+      <div><label for="filtre-etat">Affiliation</label><select id="filtre-etat"><option value="">Tous</option><option value="affilie">Affiliés</option><option value="paye">Payés</option><option value="apayer">À payer</option><option value="arenouveler">À renouveler</option><option value="ancien">Anciens membres</option><option value="non">Non affiliés (tous)</option></select></div>
       <div><label for="filtre-type">Type</label><select id="filtre-type"><option value="">Tous</option><option value="cycliste">Cyclistes</option><option value="sympathisant">Sympathisants</option></select></div>
       <div><label for="filtre-statut">Statut</label><select id="filtre-statut"><option value="">Tous</option><option value="simple">Membres simples</option><option value="ag">Assemblée générale + comité</option><option value="comite">Comité</option></select></div>
       <div><label for="filtre-groupe">Groupe</label><select id="filtre-groupe"><option value="">Tous</option><option value="1">Groupe 1</option><option value="2">Groupe 2</option><option value="3">Groupe 3</option><option value="4">Groupe 4</option><option value="5">Groupe 5</option><option value="aucun">Sans groupe</option></select></div>
@@ -128,6 +130,37 @@
   </form>
 </dialog>
 
+<dialog id="tarifs" class="petit" aria-labelledby="tarifs-titre">
+  <form id="tarifs-form" novalidate>
+    <h2 id="tarifs-titre"></h2>
+    <p id="tarifs-aide" class="aide"></p>
+    <label for="t-cycliste">Cotisation cycliste (€)</label>
+    <input id="t-cycliste" name="cycliste" inputmode="decimal" autocomplete="off" maxlength="12">
+    <label for="t-sympathisant">Cotisation sympathisant (€)</label>
+    <input id="t-sympathisant" name="sympathisant" inputmode="decimal" autocomplete="off" maxlength="12">
+    <p id="tarifs-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="tarifs-enregistrer">Enregistrer</button>
+      <button type="button" id="tarifs-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="renouvellement" class="moyen" aria-labelledby="renouv-titre">
+  <form id="renouv-form">
+    <h2 id="renouv-titre"></h2>
+    <p id="renouv-aide" class="aide"></p>
+    <button type="button" id="renouv-tout"></button>
+    <ul id="renouv-liste"></ul>
+    <p id="renouv-resume" class="resume" role="status"></p>
+    <p id="renouv-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="renouv-valider"></button>
+      <button type="button" id="renouv-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -140,6 +173,7 @@
 <script src="vendor/supabase-2.121.0.js"></script>
 <script src="config.js"></script>
 <script src="outils.js"></script>
+<script src="annees.js"></script>
 <script src="affiliations.js"></script>
 <script src="membres.js"></script>
 <script src="app.js"></script>

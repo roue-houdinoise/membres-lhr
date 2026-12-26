@@ -2,8 +2,7 @@
 // Affiliation d'un membre pour une année : type, statut, cotisation, équipement et paiement
 const Affiliations = (() => {
   const $ = (id) => document.getElementById(id);
-  const { euros, dateFr, aujourdhui, messageErreur, demander, quitterSansEnregistrer } = Outils;
-  const TARIFS = { cycliste: 40, sympathisant: 15 };
+  const { euros, montant, versTexte, dateFr, aujourdhui, messageErreur, demander, quitterSansEnregistrer } = Outils;
   const TYPES = { cycliste: "Cycliste", sympathisant: "Sympathisant" };
   const STATUTS = { simple: "Membre simple", ag: "Assemblée générale", comite: "Comité" };
   const form = $("affil-form"), ch = form.elements;
@@ -12,14 +11,6 @@ const Affiliations = (() => {
   const de = (membreId) => toutes.filter((a) => a.membre_id === membreId).sort((a, b) => b.annee - a.annee);
   const pour = (membreId, annee) => toutes.find((a) => a.membre_id === membreId && a.annee === annee);
   const total = (a) => a.cotisation === null ? null : Number(a.cotisation) + Number(a.montant_equipement);
-  const versTexte = (n) => n === null || n === undefined ? "" : Number(n).toFixed(2).replace(".", ",").replace(",00", "");
-
-  // "40", "40,5" ou "40,50 €" → nombre ; vide → null ; incorrect → NaN
-  function montant(texte) {
-    const t = texte.replace(/[\s€]/g, "").replace(",", ".");
-    if (!t) return null;
-    return /^\d{1,5}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
-  }
 
   function resume(a) {
     const t = total(a);
@@ -53,7 +44,7 @@ const Affiliations = (() => {
     const modele = a ?? de(membre.id).find((x) => x.annee < annee) ?? { type: "cycliste", statut: "simple" };
     ch.type.value = modele.type;
     ch.statut.value = modele.statut;
-    ch.cotisation.value = a ? versTexte(a.cotisation) : String(TARIFS[modele.type]);
+    ch.cotisation.value = a ? versTexte(a.cotisation) : versTexte(Annees.tarif(annee)[modele.type]);
     ch.equipement.value = a?.equipement ?? "";
     ch.montant_equipement.value = a && Number(a.montant_equipement) ? versTexte(a.montant_equipement) : "";
     ch.paye.value = a?.paye ? "oui" : "non";
@@ -120,7 +111,8 @@ const Affiliations = (() => {
 
   ch.type.addEventListener("change", () => {
     // Le montant suit le type, sauf s'il a été changé à la main
-    if (Object.values(TARIFS).includes(montant(ch.cotisation.value))) ch.cotisation.value = String(TARIFS[ch.type.value]);
+    const t = Annees.tarif(contexte.annee);
+    if ([t.cycliste, t.sympathisant].includes(montant(ch.cotisation.value))) ch.cotisation.value = versTexte(t[ch.type.value]);
     calculer();
   });
   ch.paye.addEventListener("change", () => {

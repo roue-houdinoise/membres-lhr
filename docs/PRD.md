@@ -25,7 +25,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 - **Montants proposés, modifiables** : cycliste 40 €, sympathisant 15 €, maillot manches courtes 35 €. Exemple : 40 € + 35 € = 75 €.
 - **Ajout en 2026** : nouvelle fiche, ou membre existant retrouvé par la recherche pour éviter les doublons. L'affiliation est « à payer » tant que le paiement n'est pas noté.
 - **Années à venir** : aucune limite d'année. Le renouvellement reprend le type et le statut de l'année précédente, sans équipement, et place les membres choisis « à payer ».
-- **Tarifs par année** : changer le tarif 2027 ne modifie pas les montants de 2026.
+- **Tarifs par année** : changer le tarif 2027 ne modifie pas les montants de 2026. Tarifs 2027 confirmés : 40 € et 15 €.
 - **Paiement anticipé** : une cotisation 2027 peut être notée dès décembre 2026. Elle vaut du 01/01/2027 au 31/12/2027.
 - Un membre non renouvelé devient « ancien membre » et garde son historique. La suppression définitive reste possible.
 

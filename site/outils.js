@@ -8,6 +8,15 @@ const Outils = (() => {
   const dateFr = (d) => d.split("-").reverse().join("/");
   const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
 
+  const versTexte = (n) => n === null || n === undefined ? "" : Number(n).toFixed(2).replace(".", ",").replace(",00", "");
+
+  // "40", "40,5" ou "40,50 €" → nombre ; vide → null ; incorrect → NaN
+  function montant(texte) {
+    const t = texte.replace(/[\s€]/g, "").replace(",", ".");
+    if (!t) return null;
+    return /^\d{1,5}(\.\d{1,2})?$/.test(t) ? Number(t) : NaN;
+  }
+
   function messageErreur(e) {
     if (e.code === "42501" || e.code === "PGRST301" || e.code === "PGRST303")
       return "Votre accès a expiré ou n'est plus autorisé. Déconnectez-vous, puis reconnectez-vous.";
@@ -15,10 +24,10 @@ const Outils = (() => {
   }
 
   // La base renvoie au maximum 1000 lignes à la fois
-  async function lireTout(table) {
+  async function lireTout(table, ordre = "id") {
     const tout = [];
     for (;;) {
-      const { data, error } = await db.from(table).select("*").order("id").range(tout.length, tout.length + 999);
+      const { data, error } = await db.from(table).select("*").order(ordre).range(tout.length, tout.length + 999);
       if (error) return { error };
       tout.push(...data);
       if (data.length < 1000) return { data: tout };
@@ -50,5 +59,5 @@ const Outils = (() => {
     return e;
   }
 
-  return { simple, chiffres, euros, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, element };
+  return { simple, chiffres, euros, versTexte, montant, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, element };
 })();
