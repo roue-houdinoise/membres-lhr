@@ -15,8 +15,8 @@ Le prototype club-velo.zip n'est pas mis en ligne ; il servira de base à l'éta
 ## Phases de l'étape 5
 1. Connexion sécurisée : validée et en ligne le 26/12/2026
 2. Fiches des membres : validées et en ligne le 26/12/2026. Fiches inventées à supprimer avant l'import
-3. Affiliations et cotisations par année : codées, à tester
-4. Années à venir : renouvellement et tarifs
+3. Affiliations et cotisations par année : validées et en ligne le 26/12/2026
+4. Années à venir (renouvellement et tarifs) : plan à valider
 5. Import de départ et export Excel
 
 À faire avant l'ouverture aux autres responsables : rendre le site Netlify public (il est réservé au compte Netlify pendant les tests).
