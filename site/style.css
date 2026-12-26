@@ -19,3 +19,31 @@ header button { width: auto; background: transparent; border-color: #fff; color:
 .erreur:empty { display: none; }
 #qui { overflow-wrap: anywhere; }
 #chargement { text-align: center; }
+
+/* Liste et fiches des membres */
+select, textarea { width: 100%; min-height: 46px; padding: .5rem .8rem; font: inherit; color: inherit; background: #fff; border: 1px solid var(--bord); border-radius: 8px; }
+.barre { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.barre h2 { margin: 0; }
+.barre .aide { font-size: 1rem; font-weight: 400; }
+.barre .principal { width: auto; margin: 0; }
+.info { margin: .8rem 0 0; color: var(--vert); font-weight: 600; }
+.info:empty { display: none; }
+#liste { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .5rem; }
+#liste button { height: 100%; padding: .7rem 1rem; text-align: left; border-color: #dde3e0; }
+#liste strong, #liste span { display: block; overflow-wrap: anywhere; }
+#liste span { color: #55605b; font-size: .95rem; }
+.pied { margin-top: 2rem; font-size: .9rem; overflow-wrap: anywhere; }
+dialog { width: min(720px, 100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); padding: 1.2rem; border: 0; border-radius: 12px; color: inherit; }
+dialog.petit { width: min(420px, 100vw - 2rem); }
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+dialog h2 { overflow-wrap: anywhere; }
+fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1rem; }
+legend { padding: .6rem 0 0; font-weight: 700; color: var(--vert); }
+fieldset > div { min-width: 0; }
+.large { grid-column: 1 / -1; }
+.case { display: flex; align-items: center; gap: .6rem; min-height: 46px; align-self: end; }
+.case input { width: 24px; min-height: 24px; }
+.case label { margin: 0; }
+.actions { display: grid; gap: .6rem; margin-top: 1rem; }
+.actions .principal { margin: 0; }
+.danger { color: var(--rouge); border-color: var(--rouge); font-weight: 600; }
