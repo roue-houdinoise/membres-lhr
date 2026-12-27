@@ -10,20 +10,22 @@ const Annees = (() => {
   function tarif(annee) {
     const tries = [...tarifs].sort((a, b) => b.annee - a.annee);
     const t = tries.find((x) => x.annee <= annee) ?? tries.at(-1);
-    return t ? { annee: t.annee, cycliste: Number(t.cycliste), sympathisant: Number(t.sympathisant) } : { annee: null, cycliste: 40, sympathisant: 15 };
+    return t ? { annee: t.annee, cycliste: Number(t.cycliste), sympathisant: Number(t.sympathisant), carte: t.carte === null ? null : Number(t.carte) }
+      : { annee: null, cycliste: 40, sympathisant: 15, carte: null };
   }
 
   // --- Tarifs ---
-  const lireT = () => JSON.stringify([formT.elements.cycliste.value, formT.elements.sympathisant.value]);
+  const lireT = () => JSON.stringify([formT.elements.cycliste.value, formT.elements.sympathisant.value, formT.elements.carte.value]);
 
   function ouvrirTarifs(annee, apres) {
     const t = tarif(annee);
     contexte = { annee, apres };
     formT.elements.cycliste.value = versTexte(t.cycliste);
     formT.elements.sympathisant.value = versTexte(t.sympathisant);
+    formT.elements.carte.value = versTexte(t.carte);
     $("tarifs-titre").textContent = `Tarifs ${annee}`;
     $("tarifs-aide").textContent = (t.annee !== null && t.annee !== annee ? `Montants repris de ${t.annee}. ` : "") +
-      "Un changement ne modifie pas les affiliations déjà enregistrées.";
+      "Un changement ne modifie pas les montants déjà enregistrés. Le prix de la carte complète seulement les cartes sans prix.";
     $("tarifs-erreur").textContent = "";
     departT = lireT();
     $("tarifs").showModal();
@@ -46,9 +48,18 @@ const Annees = (() => {
         return;
       }
     }
+    v.carte = montant(formT.elements.carte.value);
+    if (Number.isNaN(v.carte)) {
+      $("tarifs-erreur").textContent = "Le prix de la carte n'est pas valide. Laissez vide s'il n'est pas encore connu.";
+      formT.elements.carte.focus();
+      return;
+    }
     $("tarifs-erreur").textContent = "";
     $("tarifs-enregistrer").disabled = $("tarifs-annuler").disabled = true;
-    const { error } = await db.from("tarifs").upsert(v);
+    let { error } = await db.from("tarifs").upsert(v);
+    // Les cartes demandées avant que le prix soit connu le reçoivent maintenant
+    if (!error && v.carte !== null)
+      ({ error } = await db.from("affiliations").update({ carte_prix: v.carte }).eq("annee", annee).eq("carte", true).is("carte_prix", null));
     $("tarifs-enregistrer").disabled = $("tarifs-annuler").disabled = false;
     if (!$("tarifs").open) return;
     if (error) { $("tarifs-erreur").textContent = messageErreur(error); return; }
@@ -68,7 +79,7 @@ const Annees = (() => {
       const li = element("li"), label = element("label"), c = element("input"), texte = element("span");
       c.type = "checkbox"; c.checked = true; c.value = i;
       texte.append(element("strong", `${membre.nom} ${membre.prenom}`),
-        element("span", `${Affiliations.TYPES[avant.type]} · ${Affiliations.STATUTS[avant.statut]}`));
+        element("span", `${Affiliations.TYPES[avant.type]} · ${Affiliations.STATUTS[avant.statut]}` + (avant.carte ? ` · carte FBC en ${avant.annee}` : "")));
       label.append(c, texte);
       li.append(label);
       return li;
@@ -86,7 +97,7 @@ const Annees = (() => {
     const nb = (type) => liste.filter((x) => x.avant.type === type).length;
     const partie = (type, un, plusieurs) => nb(type) ? `${nb(type)} ${nb(type) > 1 ? plusieurs : un} à ${euros(t[type])}` : "";
     $("renouv-resume").textContent = n
-      ? [partie("cycliste", "cycliste", "cyclistes"), partie("sympathisant", "sympathisant", "sympathisants")].filter(Boolean).join(", ") + ". Sans équipement, à payer."
+      ? [partie("cycliste", "cycliste", "cyclistes"), partie("sympathisant", "sympathisant", "sympathisants")].filter(Boolean).join(", ") + ". Sans équipement ni carte, à payer."
       : "Aucun membre coché.";
     $("renouv-valider").textContent = n > 1 ? `Renouveler ${n} membres` : `Renouveler ${n} membre`;
     $("renouv-valider").disabled = !n;

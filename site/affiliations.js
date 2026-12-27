@@ -17,21 +17,33 @@ const Affiliations = (() => {
     return [TYPES[a.type], STATUTS[a.statut], t === null ? "montant non précisé" : euros(t),
       a.equipement && `équipement : ${a.equipement}`].filter(Boolean).join(" · ");
   }
+  // Carte de la fédération : null si elle n'est pas demandée
+  function carte(a) {
+    if (!a?.carte) return null;
+    if (a.carte_payee === null) return { code: "nonprecise", texte: "paiement non précisé" };
+    return a.carte_payee ? { code: "payee", texte: a.carte_date ? `payée le ${dateFr(a.carte_date)}` : "payée" } : { code: "apayer", texte: "à payer" };
+  }
+  const resumeCarte = (a) => `Carte FBC : ${a.carte_prix === null ? "prix non précisé" : euros(a.carte_prix)} · ${carte(a).texte}`;
   const etat = (a) => !a.paye ? "À payer" : a.date_paiement ? `Payé le ${dateFr(a.date_paiement)}` : "Payé";
 
   function calculer() {
     const c = montant(ch.cotisation.value), e = montant(ch.montant_equipement.value);
-    $("affil-total").textContent = c === null ? "Total : montant non précisé"
-      : Number.isNaN(c) || Number.isNaN(e) ? "Total : –" : `Total : ${euros(c + (e || 0))}`;
+    $("affil-total").textContent = c === null ? "Total inscription : montant non précisé"
+      : Number.isNaN(c) || Number.isNaN(e) ? "Total inscription : –" : `Total inscription : ${euros(c + (e || 0))}`;
     $("bloc-date").hidden = ch.paye.value !== "oui";
+    $("bloc-carte").hidden = ch.carte.value !== "oui";
+    $("bloc-carte-date").hidden = ch.carte_payee.value !== "oui";
   }
 
   function lire() {
-    const paye = ch.paye.value === "oui";
+    const paye = ch.paye.value === "oui", avecCarte = ch.carte.value === "oui";
+    const cartePayee = avecCarte ? { oui: true, non: false }[ch.carte_payee.value] ?? null : null;
     return {
       type: ch.type.value, statut: ch.statut.value, cotisation: montant(ch.cotisation.value),
       equipement: ch.equipement.value.trim() || null, montant_equipement: montant(ch.montant_equipement.value) ?? 0,
       paye, date_paiement: paye ? ch.date_paiement.value || null : null,
+      carte: avecCarte, carte_prix: avecCarte ? montant(ch.carte_prix.value) : null,
+      carte_payee: cartePayee, carte_date: cartePayee ? ch.carte_date.value || null : null,
     };
   }
   const photo = () => JSON.stringify([...new FormData(form)]);
@@ -49,6 +61,13 @@ const Affiliations = (() => {
     ch.montant_equipement.value = a && Number(a.montant_equipement) ? versTexte(a.montant_equipement) : "";
     ch.paye.value = a?.paye ? "oui" : "non";
     ch.date_paiement.value = a?.date_paiement ?? "";
+    ch.carte.value = a?.carte ? "oui" : "non";
+    ch.carte_prix.value = versTexte(a?.carte_prix);
+    // « Non précisé » n'est proposé que si c'est déjà le cas (données reprises de l'Excel)
+    const nonPrecise = !!a?.carte && a.carte_payee === null;
+    $("carte-non-precise").hidden = $("carte-non-precise").disabled = !nonPrecise;
+    ch.carte_payee.value = nonPrecise ? "" : a?.carte_payee ? "oui" : "non";
+    ch.carte_date.value = a?.carte_date ?? "";
     $("affil-titre").textContent = `${membre.nom} ${membre.prenom} – ${annee}`;
     $("affil-fin").textContent = `Affiliation valable jusqu'au 31/12/${annee}.`;
     $("affil-annuler").textContent = nouveau ? "Plus tard" : "Annuler";
@@ -78,6 +97,9 @@ const Affiliations = (() => {
     if (v.montant_equipement > 0 && !v.equipement) return erreur("equipement", "Indiquez de quel équipement il s'agit.");
     if (v.paye && !ch.date_paiement.validity.valid) return erreur("date_paiement", "La date de paiement n'est pas valide.");
     if (v.date_paiement > aujourdhui()) return erreur("date_paiement", "La date de paiement est dans le futur.");
+    if (Number.isNaN(v.carte_prix)) return erreur("carte_prix", "Le prix de la carte n'est pas valide. Exemple : 25 ou 25,50. Laissez vide s'il n'est pas connu.");
+    if (v.carte_payee && !ch.carte_date.validity.valid) return erreur("carte_date", "La date de paiement de la carte n'est pas valide.");
+    if (v.carte_date > aujourdhui()) return erreur("carte_date", "La date de paiement de la carte est dans le futur.");
     $("affil-erreur").textContent = "";
     occupe(true);
     const { data, error } = a
@@ -98,7 +120,7 @@ const Affiliations = (() => {
   async function retirer() {
     const a = ouverte, { membre, annee, apres } = contexte;
     if (!(await demander(`Retirer l'affiliation ${annee} ?`,
-      `${membre.nom} ${membre.prenom} ne sera plus affilié en ${annee} et le paiement noté sera effacé. La fiche du membre est conservée.`,
+      `${membre.nom} ${membre.prenom} ne sera plus affilié en ${annee} et les paiements notés (inscription et carte) seront effacés. La fiche du membre est conservée.`,
       "Retirer l'affiliation", "Garder", true))) return;
     occupe(true);
     const { error } = await db.from("affiliations").delete().eq("id", a.id);
@@ -119,6 +141,14 @@ const Affiliations = (() => {
     if (ch.paye.value === "oui" && !ch.date_paiement.value) ch.date_paiement.value = aujourdhui();
     calculer();
   });
+  ch.carte.addEventListener("change", () => {
+    if (ch.carte.value === "oui" && !ch.carte_prix.value) ch.carte_prix.value = versTexte(Annees.tarif(contexte.annee).carte);
+    calculer();
+  });
+  ch.carte_payee.addEventListener("change", () => {
+    if (ch.carte_payee.value === "oui" && !ch.carte_date.value) ch.carte_date.value = aujourdhui();
+    calculer();
+  });
   form.addEventListener("input", calculer);
   form.addEventListener("submit", enregistrer);
   $("affil-retirer").addEventListener("click", retirer);
@@ -126,7 +156,7 @@ const Affiliations = (() => {
   $("affiliation").addEventListener("cancel", (e) => { e.preventDefault(); if (!$("affil-annuler").disabled) quitter(); });
 
   return {
-    de, pour, resume, etat, ouvrir, TYPES, STATUTS,
+    de, pour, resume, etat, carte, resumeCarte, ouvrir, TYPES, STATUTS,
     definir: (liste) => { toutes = liste; },
     annees: () => toutes.map((a) => a.annee),
     vider: () => { toutes = []; ouverte = contexte = null; form.reset(); if ($("affiliation").open) $("affiliation").close(); },
