@@ -16,6 +16,9 @@ const Evenements = (() => {
   const heure = (h) => h ? h.slice(0, 5).replace(":", "h") : "";
   const de = (ev) => inscriptions.filter((i) => i.evenement_id === ev.id);
   const nomComplet = (i) => [i.nom, i.prenom].filter(Boolean).join(" ");
+  // Personnes inscrites ensemble ; la principale est le premier membre, sinon la première inscrite
+  const ensemble = (i) => de(courant).filter((x) => x.reservation === i.reservation).sort((a, b) => a.id - b.id);
+  const principale = (i) => { const g = ensemble(i); return g.find((x) => x.membre_id) ?? g[0]; };
   const somme = (liste) => liste.reduce((s, i) => s + Number(i.montant ?? 0), 0);
   const bouton = (texte, action, classe) => {
     const b = element("button", texte, classe);
@@ -91,7 +94,7 @@ const Evenements = (() => {
     $("ev-resume").textContent = [`${TYPES[ev.type]} · ${dateLongue(ev.date)}${ev.heure ? ` à ${heure(ev.heure)}` : ""}`, ev.lieu,
       ev.date_limite && `Inscriptions jusqu'au ${dateFr(ev.date_limite)}${ev.date_limite < aujourdhui() ? " (date dépassée)" : ""}`, ev.infos].filter(Boolean).join("\n");
     const libres = ev.places ? ev.places - inscrits.length : null;
-    $("ev-compteurs").replaceChildren(compteur("Inscrits", inscrits.length), compteur("Places libres", libres ?? "–"), compteur("En attente", attente.length));
+    $("ev-compteurs").replaceChildren(compteur(ev.type === "souper" ? "Repas" : "Inscrits", inscrits.length), compteur("Places libres", libres ?? "–"), compteur("En attente", attente.length));
     const payes = inscrits.filter((i) => i.paye), par = (mode) => euros(somme(payes.filter((i) => i.mode === mode)));
     const sansMode = somme(payes.filter((i) => !i.mode));
     $("ev-argent").replaceChildren(compteur("Attendu", euros(somme(inscrits))), compteur("Reste à payer", euros(somme(inscrits.filter((i) => !i.paye)))),
@@ -104,13 +107,22 @@ const Evenements = (() => {
     $("ev-place-libre").textContent = libres > 0 && attente.length
       ? `Une place est libre. Première personne en attente : ${nomComplet(attente[0])}. Ouvrez sa ligne pour l'inscrire.` : "";
     const q = simple($("ev-recherche").value), f = $("ev-filtre").value;
-    const vus = toutes.filter((i) => simple(nomComplet(i)).includes(q) &&
+    const tete = new Map(toutes.map((i) => [i.id, principale(i)]));
+    const vus = toutes.filter((i) => (simple(nomComplet(i)).includes(q) || simple(nomComplet(tete.get(i.id))).includes(q)) &&
       (!f || (f === "attente" ? i.attente : !i.attente && (f === "paye" ? i.paye : !i.paye && i.montant !== 0))));
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
-    vus.sort((a, b) => a.attente - b.attente || (a.attente ? a.id - b.id : ordre.compare(a.nom, b.nom) || ordre.compare(a.prenom ?? "", b.prenom ?? "")));
+    // Les accompagnants suivent la personne avec qui ils viennent
+    vus.sort((a, b) => {
+      if (a.attente || b.attente) return a.attente - b.attente || a.id - b.id;
+      const x = tete.get(a.id), y = tete.get(b.id);
+      return ordre.compare(x.nom, y.nom) || ordre.compare(x.prenom ?? "", y.prenom ?? "") || x.id - y.id || (b === y) - (a === x) || a.id - b.id;
+    });
     $("ev-liste").replaceChildren(...vus.map((i) => {
       const li = element("li"), b = bouton("", () => ouvrirInscription(i)), [texte, classe] = etat(i);
+      const t = tete.get(i.id), avec = ensemble(i).length - 1;
+      if (t !== i) li.className = "accompagnant";
       b.append(element("strong", nomComplet(i)),
+        t !== i ? element("span", `Avec ${nomComplet(t)}`) : avec ? element("span", `Vient avec ${avec} autre${avec > 1 ? "s" : ""} personne${avec > 1 ? "s" : ""}`) : "",
         element("span", [i.membre_id ? "Membre" : "Non-membre", i.groupe && `Groupe ${i.groupe}`, i.menu || (ev.menus.length ? "menu à choisir" : "")].filter(Boolean).join(" · ")),
         element("span", [i.tarif, i.montant === null ? "prix à fixer" : i.montant > 0 && euros(i.montant)].filter(Boolean).join(" · ")),
         element("span", texte, "etat " + classe), i.remarque ? element("span", i.remarque) : "");
@@ -224,13 +236,14 @@ const Evenements = (() => {
 
   // ---------- Inscrire des personnes ----------
   const fa = $("aj-form");
-  let personnes = []; // { membre, champs }
+  let personnes = [], ajoutAvec = null; // { membre, champs } ; ajoutAvec = personne déjà inscrite
 
-  function ouvrirAjout() {
-    personnes = [];
+  function ouvrirAjout(avec = null) {
+    personnes = []; ajoutAvec = avec;
     fa.reset();
     $("aj-personnes").replaceChildren();
-    $("aj-titre").textContent = `Inscrire – ${courant.nom}`;
+    $("aj-titre").textContent = avec ? `Avec ${nomComplet(avec)}` : `Inscrire – ${courant.nom}`;
+    $("aj-nombre").value = "1";
     $("aj-erreur").textContent = "";
     chercherMembre(); calculerAjout();
     $("aj-dialogue").showModal();
@@ -248,25 +261,37 @@ const Evenements = (() => {
     }), mots.length && !trouves.length ? element("p", "Aucun membre à ce nom. Utilisez « Ajouter un non-membre ».", "aide") : "");
   }
 
-  function ajouterPersonne(m) {
-    const ev = courant, bloc = element("div", "", "personne"), p = { membre: m };
+  // Une personne sans nom est possible si elle accompagne quelqu'un
+  const seule = () => !ajoutAvec && !personnes.length;
+
+  function ajouterAccompagnants() {
+    const n = Number($("aj-nombre").value);
+    $("aj-erreur").textContent = "";
+    if (!Number.isInteger(n) || n < 1 || n > 20) { $("aj-erreur").textContent = "Indiquez un nombre entre 1 et 20."; $("aj-nombre").focus(); return; }
+    if (seule()) { $("aj-erreur").textContent = "Choisissez d'abord le membre ou le non-membre avec qui ils viennent."; $("aj-recherche").focus(); return; }
+    for (let k = 0; k < n; k++) ajouterPersonne(null, true);
+  }
+
+  function ajouterPersonne(m, accompagnant = false) {
+    const ev = courant, bloc = element("div", "", "personne"), p = { membre: m, accompagnant };
     if (m) bloc.append(element("strong", `${m.nom} ${m.prenom}`));
     else {
       p.nom = element("input"); p.prenom = element("input");
-      p.nom.placeholder = "Nom"; p.prenom.placeholder = "Prénom";
+      p.nom.placeholder = accompagnant ? "Nom (facultatif)" : "Nom"; p.prenom.placeholder = accompagnant ? "Prénom (facultatif)" : "Prénom";
+      bloc.append(element("strong", accompagnant ? "Accompagnant" : "Non-membre"));
       for (const [c, t] of [[p.nom, "Nom"], [p.prenom, "Prénom"]]) { c.maxLength = 100; c.autocomplete = "off"; c.setAttribute("aria-label", `${t} du non-membre`); }
       bloc.append(p.nom, p.prenom);
     }
-    // Un non-membre est mis d'office au dernier tarif et dans le groupe du membre qu'il accompagne
-    p.tarif = choix(optionsTarif(ev), (m ? ev.tarifs[0] : ev.tarifs.at(-1)).nom, "Tarif");
-    p.groupe = choix(optionsGroupe, String((m ? m.groupe : personnes[0]?.groupe.value) ?? ""), "Groupe de cyclistes");
+    // Pour un car, un non-membre est mis d'office au dernier tarif ; il prend le groupe du membre qu'il accompagne
+    p.tarif = choix(optionsTarif(ev), (!m && ev.type === "car" ? ev.tarifs.at(-1) : ev.tarifs[0]).nom, "Tarif");
+    p.groupe = choix(optionsGroupe, String((m ? m.groupe : (personnes[0]?.groupe.value ?? ajoutAvec?.groupe)) ?? ""), "Groupe de cyclistes");
     bloc.append(p.tarif);
     if (ev.menus.length) bloc.append(p.menu = choix(optionsMenu(ev), "", "Menu"));
     bloc.append(p.groupe, bouton("Retirer", () => { personnes = personnes.filter((x) => x !== p); bloc.remove(); chercherMembre(); calculerAjout(); }, "discret"));
     personnes.push(p);
     $("aj-personnes").append(bloc);
     calculerAjout();
-    if (!m) p.nom.focus();
+    if (!m && !accompagnant) p.nom.focus();
   }
 
   const prixDe = (p) => courant.tarifs.find((t) => t.nom === p.tarif.value)?.prix ?? null;
@@ -298,7 +323,9 @@ const Evenements = (() => {
     e.preventDefault();
     if ($("aj-enregistrer").disabled) return;
     const erreur = (champ, texte) => { $("aj-erreur").textContent = texte; champ.focus(); return null; };
-    for (const p of personnes) if (!p.membre && !p.nom.value.trim()) return erreur(p.nom, "Indiquez le nom de chaque personne.");
+    for (const [k, p] of personnes.entries())
+      if (!p.membre && !p.nom.value.trim() && (!p.accompagnant || p.prenom.value.trim() || (k === 0 && !ajoutAvec)))
+        return erreur(p.nom, k === 0 && !ajoutAvec ? "Indiquez au moins le nom de la première personne." : "Indiquez aussi le nom de cette personne.");
     const paiement = verifierPaiement(fa.elements, erreur);
     if (!paiement) return;
     $("aj-erreur").textContent = "";
@@ -307,11 +334,13 @@ const Evenements = (() => {
     const ok = await charger();
     if (!$("aj-dialogue").open) return occupeAj(false);
     if (!ok || !courant) { occupeAj(false); $("aj-erreur").textContent = "L'opération a échoué. Vérifiez votre accès à internet, puis réessayez."; return; }
-    const libres = placesLibres(), reservation = crypto.randomUUID(), remarque = fa.elements.remarque.value.trim() || null;
+    const libres = placesLibres(), reservation = ajoutAvec?.reservation ?? crypto.randomUUID(), remarque = fa.elements.remarque.value.trim() || null;
+    // Les accompagnants sans nom sont numérotés ; on pourra écrire leur nom plus tard
+    let numero = ajoutAvec ? Math.max(0, ...ensemble(ajoutAvec).map((x) => Number(/^Accompagnant (\d+)$/.exec(x.nom)?.[1] ?? 0))) : 0;
     const lignes = personnes.map((p, i) => {
       const attente = i >= libres;
       return {
-        evenement_id: courant.id, membre_id: p.membre?.id ?? null, reservation, nom: p.membre?.nom ?? p.nom.value.trim(), prenom: (p.membre?.prenom ?? p.prenom.value.trim()) || null,
+        evenement_id: courant.id, membre_id: p.membre?.id ?? null, reservation, nom: p.membre?.nom ?? (p.nom.value.trim() || `Accompagnant ${++numero}`), prenom: (p.membre?.prenom ?? p.prenom.value.trim()) || null,
         groupe: p.groupe.value ? Number(p.groupe.value) : null, tarif: p.tarif.value, montant: prixDe(p), menu: p.menu?.value || null, attente, remarque,
         ...(attente || prixDe(p) === 0 ? { paye: false, mode: null, date_paiement: null } : paiement),
       };
@@ -348,7 +377,13 @@ const Evenements = (() => {
     ci.nom.readOnly = ci.prenom.readOnly = !!i.membre_id;
     $("in-titre").textContent = nomComplet(i);
     $("in-bloc-menu").hidden = !ev.menus.length && !i.menu;
-    const avec = de(ev).filter((x) => x.reservation === i.reservation && x.id !== i.id).map(nomComplet);
+    const avec = ensemble(i).filter((x) => x.id !== i.id).map(nomComplet);
+    // Personnes avec qui on peut l'associer : la principale de chaque inscription
+    const tetes = [...new Map(de(ev).filter((x) => x.id !== i.id).map((x) => [x.reservation, x])).values()]
+      .map((x) => x.reservation === i.reservation ? ensemble(i).filter((y) => y.id !== i.id).sort((a, b) => !a.membre_id - !b.membre_id || a.id - b.id)[0] : principale(x))
+      .sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+    ci.avec.replaceChildren(new Option("Personne, inscrit seul", ""), ...tetes.map((x) => new Option(nomComplet(x), x.reservation)));
+    ci.avec.value = avec.length ? i.reservation : "";
     $("in-avec").textContent = avec.length ? `Inscrit avec : ${avec.join(", ")}.` : "";
     const n = compagnons(i).length;
     $("in-tous-texte").textContent = `Noter ce paiement aussi pour ${n > 1 ? `les ${n} autres personnes inscrites` : "l'autre personne inscrite"} en même temps`;
@@ -370,7 +405,7 @@ const Evenements = (() => {
     if (photoIn() !== inDepart && !(await quitterSansEnregistrer())) return;
     $("in-dialogue").close();
   }
-  const occupeIn = (oui) => { for (const id of ["in-enregistrer", "in-annuler", "in-supprimer"]) $(id).disabled = oui; };
+  const occupeIn = (oui) => { for (const id of ["in-accompagnants", "in-enregistrer", "in-annuler", "in-supprimer"]) $(id).disabled = oui; };
 
   async function enregistrerInscription(e) {
     e.preventDefault();
@@ -386,10 +421,12 @@ const Evenements = (() => {
       !(await demander("Plus de place libre", "Toutes les places sont prises. Voulez-vous quand même inscrire cette personne ?", "Inscrire quand même", "Revenir"))) return;
     $("in-erreur").textContent = "";
     occupeIn(true);
+    // Seul : une nouvelle réservation, sauf s'il l'était déjà
+    const reservation = ci.avec.value || (ensemble(i).length > 1 ? crypto.randomUUID() : i.reservation);
     const autres = !$("in-tous").hidden && ci.tous.checked && paiement.paye ? compagnons(i).map((x) => x.id) : [];
     const { data, error } = await db.from("inscriptions").update({
       nom: ci.nom.value.trim(), prenom: ci.prenom.value.trim() || null, groupe: ci.groupe.value ? Number(ci.groupe.value) : null, tarif: ci.tarif.value || null,
-      montant: prix, menu: ci.menu.value || null, attente, remarque: ci.remarque.value.trim() || null, ...paiement,
+      montant: prix, menu: ci.menu.value || null, attente, reservation, remarque: ci.remarque.value.trim() || null, ...paiement,
     }).eq("id", i.id).eq("modifie_le", i.modifie_le).select("id");
     let suite = null;
     if (!error && data.length && autres.length) suite = (await db.from("inscriptions").update(paiement).in("id", autres).eq("paye", false)).error;
@@ -436,7 +473,14 @@ const Evenements = (() => {
   $("ev-retour").addEventListener("click", () => { courant = null; $("ev-info").textContent = ""; dessiner(); });
   $("ev-modifier").addEventListener("click", () => ouvrirEvenement(courant));
   $("ev-copier").addEventListener("click", () => ouvrirEvenement(null, courant));
-  $("ev-inscrire").addEventListener("click", ouvrirAjout);
+  $("ev-inscrire").addEventListener("click", () => ouvrirAjout());
+  $("aj-accompagnants").addEventListener("click", ajouterAccompagnants);
+  $("in-accompagnants").addEventListener("click", async () => {
+    const i = inOuverte;
+    if (photoIn() !== inDepart && !(await quitterSansEnregistrer())) return;
+    $("in-dialogue").close();
+    ouvrirAjout(i);
+  });
   for (const id of ["ev-recherche", "ev-filtre"]) $(id).addEventListener("input", dessinerDetail);
   ce.type.addEventListener("change", () => {
     montrerMenus();
@@ -467,7 +511,7 @@ const Evenements = (() => {
   return {
     vider: () => {
       tour++;
-      evenements = []; inscriptions = []; courant = null; personnes = []; evOuvert = inOuverte = null;
+      evenements = []; inscriptions = []; courant = null; personnes = []; ajoutAvec = null; evOuvert = inOuverte = null;
       for (const f of [fe, fa, fi]) f.reset();
       for (const id of ["ev-dialogue", "aj-dialogue", "in-dialogue"]) if ($(id).open) $(id).close();
       for (const id of ["aj-personnes", "aj-resultats", "ev-tarifs", "ev-liste", "ev-compteurs", "ev-argent"]) $(id).replaceChildren();

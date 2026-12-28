@@ -333,6 +333,12 @@
     <div id="aj-resultats"></div>
     <button type="button" id="aj-non-membre">+ Ajouter un non-membre</button>
     <div id="aj-personnes"></div>
+    <label for="aj-nombre">Vient avec d'autres personnes : combien ?</label>
+    <div class="ligne-nombre">
+      <input id="aj-nombre" type="number" inputmode="numeric" min="1" max="20" value="1">
+      <button type="button" id="aj-accompagnants">+ Ajouter ces accompagnants</button>
+    </div>
+    <p class="aide">Une ligne, donc un repas ou une place, par personne. Leur nom est facultatif.</p>
     <p id="aj-complet" class="erreur" role="status"></p>
     <p id="aj-total" class="total" role="status"></p>
     <fieldset>
@@ -365,6 +371,9 @@
       <div><label for="in-groupe">Groupe de cyclistes</label><select id="in-groupe" name="groupe"></select></div>
       <div><label for="in-attente">Inscription</label><select id="in-attente" name="attente"><option value="non">Inscrit</option><option value="oui">Liste d'attente</option></select></div>
     </fieldset>
+    <label for="in-vient-avec">Vient avec</label>
+    <select id="in-vient-avec" name="avec"></select>
+    <button type="button" id="in-accompagnants">+ Ajouter des accompagnants</button>
     <fieldset id="in-bloc-paiement">
       <div><label for="in-paye">Paiement</label><select id="in-paye" name="paye"><option value="non">À payer</option><option value="oui">Payé</option></select></div>
       <div id="in-bloc-mode" class="large sous-grille">

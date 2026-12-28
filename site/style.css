@@ -159,3 +159,7 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .personne { display: grid; gap: .5rem; margin-top: .7rem; padding: .8rem; background: var(--fond); border-radius: 10px; }
 .sous-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1rem; }
 #in-avec:empty { display: none; }
+.ligne-nombre { display: grid; grid-template-columns: 5rem 1fr; gap: .5rem; }
+.ligne-nombre + .aide { margin: .4rem 0 0; }
+#in-accompagnants { margin: .6rem 0; }
+.cartes .accompagnant { margin-left: 1.5rem; }
