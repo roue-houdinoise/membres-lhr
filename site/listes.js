@@ -57,7 +57,7 @@ const Listes = (() => {
   }
 
   function reservations(ev, toutes) {
-    const inscrits = toutes.filter((i) => !i.attente), attente = toutes.filter((i) => i.attente).sort((a, b) => a.id - b.id);
+    const inscrits = toutes.filter((i) => !i.attente);
     const avecMenu = ev.menus.length > 0, souper = ev.type === "souper";
     const recu = somme(inscrits.filter((i) => i.paye));
     const bilan = element("div", "", "bilan");
@@ -73,9 +73,15 @@ const Listes = (() => {
       cellules: [++n, i === tete ? nom(i) : `avec ${nom(tete)} : ${nom(i)}`, i.groupe, ...(avecMenu ? [i.menu || "à choisir"] : []), i.tarif, prix(i), paiement(i)],
       classe: i === tete ? "principale" : "",
     })));
-    lancer(ev, "réservations", page(ev, "Liste des réservations", bilan, tableau(colonnes, rangees),
-      ...(attente.length ? [element("h2", `Liste d'attente (${attente.length})`), tableau([["N°", 8], ["Nom et prénom", 52], ["Tarif", 25], ["Téléphone", 15]],
-        attente.map((i, k) => ({ cellules: [k + 1, nom(i), i.tarif, telephone(i)] })))] : [])));
+    lancer(ev, "réservations", page(ev, "Liste des réservations", bilan, tableau(colonnes, rangees)));
+  }
+
+  // À part : la liste des réservations ne dépasse jamais le nombre de places
+  function attente(ev, toutes) {
+    const liste = toutes.filter((i) => i.attente).sort((a, b) => a.id - b.id);
+    lancer(ev, "liste d'attente", page(ev, "Liste d'attente", element("p", "Dans l'ordre d'arrivée. Ces personnes n'ont pas encore de place."),
+      tableau([["N°", 8], ["Nom et prénom", 40], ["Tarif", 20], ["Téléphone", 15], ["Remarque", 17]],
+        liste.map((i, k) => ({ cellules: [k + 1, nom(i), i.tarif, telephone(i), i.remarque] })))));
   }
 
   const impayes = (toutes) => toutes.filter((i) => !i.attente && !i.paye && i.montant !== 0);
@@ -111,5 +117,5 @@ const Listes = (() => {
         Array.from({ length: lignes }, (_, k) => ({ cellules: [k + 1, "", "", "", "", "", ""], classe: "haute" })))));
   }
 
-  return { reservations, aPayer, depart, vide, impayes };
+  return { reservations, attente, aPayer, depart, vide, impayes };
 })();
