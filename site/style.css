@@ -163,3 +163,23 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .ligne-nombre + .aide { margin: .4rem 0 0; }
 #in-accompagnants { margin: .6rem 0; }
 .cartes .accompagnant { margin-left: 1.5rem; }
+#ev-detail h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--vert); }
+
+/* Listes d'un événement */
+@media print {
+  .liste-ev { font-size: 10pt; }
+  .liste-ev header { align-items: baseline; padding-bottom: 1mm; }
+  .liste-ev h1 { flex: none; font-size: 16pt; text-transform: none; text-align: left; }
+  .liste-ev h2 { font-size: 12pt; margin: 5mm 0 2mm; }
+  .liste-ev header p { margin: 0; font-size: 12pt; font-weight: 700; }
+  .liste-ev p { margin: 0 0 2mm; }
+  .liste-ev .sous-titre { margin-bottom: 3mm; }
+  .page.liste-ev table { table-layout: fixed; break-inside: auto; }
+  .page.liste-ev tr { break-inside: avoid; }
+  .page.liste-ev th, .page.liste-ev td { width: auto; padding: 1.2mm 1.5mm; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
+  .page.liste-ev .droite { text-align: right; }
+  .page.liste-ev .centre { text-align: center; }
+  .liste-ev .gras td, .liste-ev .principale td:nth-child(2) { font-weight: 700; }
+  .page.liste-ev .haute td { height: 8.5mm; padding-block: 0; }
+  .bilan { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4mm; align-items: start; }
+}
