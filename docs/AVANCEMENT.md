@@ -19,4 +19,4 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 5. Import de départ : fait le 28/12/2026 (114 membres, directement dans Supabase). Export Excel : validé et en ligne le 28/12/2026. Statuts 2026 alignés sur la liste de l'assemblée générale du 20/11/2026 (26 membres)
 
 ## Après la V1
-- Bouton « Changer mon mot de passe » : codé, à tester
+- Bouton « Changer mon mot de passe » : validé et en ligne le 28/12/2026
