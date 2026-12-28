@@ -106,6 +106,12 @@ const Evenements = (() => {
       sansPrix && `Prix pas encore fixé pour ${sansPrix} personne${sansPrix > 1 ? "s" : ""} : le total attendu est incomplet.`].filter(Boolean).join("\n");
     $("ev-place-libre").textContent = libres > 0 && attente.length
       ? `Une place est libre. Première personne en attente : ${nomComplet(attente[0])}. Ouvrez sa ligne pour l'inscrire.` : "";
+    const impayes = Listes.impayes(toutes).length;
+    $("li-reservations").disabled = !toutes.length;
+    $("li-apayer").disabled = !impayes;
+    $("li-apayer").textContent = `Liste à payer (${impayes})`;
+    $("li-depart").hidden = ev.type !== "car";
+    $("li-depart").disabled = !inscrits.length;
     const q = simple($("ev-recherche").value), f = $("ev-filtre").value;
     const tete = new Map(toutes.map((i) => [i.id, principale(i)]));
     const vus = toutes.filter((i) => (simple(nomComplet(i)).includes(q) || simple(nomComplet(tete.get(i.id))).includes(q)) &&
@@ -481,6 +487,10 @@ const Evenements = (() => {
     $("in-dialogue").close();
     ouvrirAjout(i);
   });
+  $("li-reservations").addEventListener("click", () => Listes.reservations(courant, de(courant)));
+  $("li-apayer").addEventListener("click", () => Listes.aPayer(courant, de(courant)));
+  $("li-depart").addEventListener("click", () => Listes.depart(courant, de(courant)));
+  $("li-vide").addEventListener("click", () => Listes.vide(courant));
   for (const id of ["ev-recherche", "ev-filtre"]) $(id).addEventListener("input", dessinerDetail);
   ce.type.addEventListener("change", () => {
     montrerMenus();

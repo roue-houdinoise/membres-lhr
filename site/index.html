@@ -72,7 +72,7 @@
     <ul id="liste" class="cartes"></ul>
     <p id="vide" class="aide" hidden></p>
     <button type="button" id="exporter">Exporter vers Excel</button>
-    <p class="aide">Tous les membres et toutes leurs affiliations, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
+    <p class="aide">Tous les membres, leurs affiliations et les événements, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
     <p id="export-info" class="info" role="status"></p>
     </div>
 
@@ -101,6 +101,13 @@
         <p id="ev-details" class="lignes"></p>
         <p id="ev-place-libre" class="info" role="status"></p>
         <button type="button" class="principal" id="ev-inscrire">+ Inscrire des personnes</button>
+        <h3>Imprimer</h3>
+        <div class="deux-boutons">
+          <button type="button" id="li-reservations">Liste des réservations</button>
+          <button type="button" id="li-apayer"></button>
+          <button type="button" id="li-depart">Liste de départ du car</button>
+          <button type="button" id="li-vide">Feuille d'inscription vide</button>
+        </div>
         <div class="filtres">
           <div><label for="ev-recherche">Rechercher</label><input id="ev-recherche" type="search" autocomplete="off" placeholder="Nom ou prénom"></div>
           <div><label for="ev-filtre">Afficher</label><select id="ev-filtre"><option value="">Tous</option><option value="apayer">À payer</option><option value="paye">Payés</option><option value="attente">Liste d'attente</option></select></div>
@@ -411,6 +418,7 @@
 <script src="bulletins.js"></script>
 <script src="presences.js"></script>
 <script src="membres.js"></script>
+<script src="listes.js"></script>
 <script src="evenements.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>

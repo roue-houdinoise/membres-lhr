@@ -76,8 +76,9 @@ const Export = (() => {
 
   // Renvoie le nombre de membres exportés, ou l'erreur
   async function telecharger() {
-    const [m, a, t] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee")]);
-    const error = m.error || a.error || t.error;
+    const [m, a, t, e, i] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
+      Outils.lireTout("evenements"), Outils.lireTout("inscriptions")]);
+    const error = m.error || a.error || t.error || e.error || i.error;
     if (error) return { error };
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
     const membres = m.data.sort((x, y) => ordre.compare(x.nom, y.nom) || ordre.compare(x.prenom, y.prenom));
@@ -104,6 +105,15 @@ const Export = (() => {
       ], affiliations)],
       ["Tarifs", feuille([["Année", 8, champ("annee")], ["Cycliste", 12, (l) => nombre(l.cycliste), "euro"],
         ["Sympathisant", 14, (l) => nombre(l.sympathisant), "euro"], ["Carte FBC", 12, (l) => nombre(l.carte), "euro"]], t.data)],
+      ["Événements", feuille([["N°", 6, champ("id")], ["Nom", 30, champ("nom")], ["Type", 16, (l) => l.type === "car" ? "Voyage en car" : "Souper"], ["Date", 12, champ("date"), "date"],
+        ["Heure", 8, (l) => l.heure?.slice(0, 5)], ["Lieu", 24, champ("lieu")], ["Date limite", 12, champ("date_limite"), "date"], ["Places", 8, champ("places")],
+        ["Tarifs", 50, (l) => l.tarifs.map((x) => `${x.nom} : ${x.prix === null ? "à fixer" : x.prix + " €"}`).join(" ; ")], ["Menus", 30, (l) => l.menus.join(" ; ")], ["Informations", 40, champ("infos")]],
+      e.data.sort((x, y) => y.date.localeCompare(x.date)))],
+      ["Inscriptions", feuille([["N° événement", 13, champ("evenement_id")], ["Événement", 28, (l) => e.data.find((x) => x.id === l.evenement_id)?.nom], ["N° membre", 11, champ("membre_id")],
+        ["Nom", 24, champ("nom")], ["Prénom", 18, champ("prenom")], ["Vient avec", 28, (l) => { const g = i.data.filter((x) => x.reservation === l.reservation), p = g.find((x) => x.membre_id) ?? g[0]; return p === l ? null : [p.nom, p.prenom].filter(Boolean).join(" "); }],
+        ["Groupe", 9, champ("groupe")], ["Tarif", 26, champ("tarif")], ["Montant", 12, (l) => nombre(l.montant), "euro"], ["Menu", 16, champ("menu")],
+        ["Liste d'attente", 14, (l) => l.attente ? "Oui" : "Non"], ["Payé", 9, (l) => l.montant === 0 ? "Gratuit" : l.paye ? "Oui" : "Non"], ["Mode", 10, champ("mode")],
+        ["Date de paiement", 17, champ("date_paiement"), "date"], ["Remarque", 30, champ("remarque")]], i.data)],
     ]);
     const lien = document.createElement("a");
     lien.href = URL.createObjectURL(fichier);
