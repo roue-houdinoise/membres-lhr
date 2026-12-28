@@ -40,7 +40,7 @@ const Membres = (() => {
     tour++;
     membres = []; ouvert = null;
     form.reset();
-    Affiliations.vider(); Annees.vider();
+    Affiliations.vider(); Annees.vider(); Bulletins.vider();
     $("annee").replaceChildren();
     for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).value = "";
     $("info").textContent = ""; $("export-info").textContent = ""; $("historique").replaceChildren();
@@ -97,6 +97,9 @@ const Membres = (() => {
     const candidats = annee() >= new Date().getFullYear() ? aRenouveler().length : 0;
     $("renouveler").hidden = !candidats;
     $("renouveler").textContent = `Renouveler les membres de ${annee() - 1} (${candidats})`;
+    const aImprimer = vus.filter((m) => Affiliations.pour(m.id, annee())).length;
+    $("imprimer").disabled = !aImprimer;
+    $("imprimer").textContent = `Imprimer les bulletins d'adhésion ${annee() || ""} (${aImprimer})`;
     $("liste").replaceChildren(...vus.map((m) => {
       const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee()), s = situation(m);
       bouton.type = "button";
@@ -111,6 +114,13 @@ const Membres = (() => {
     }));
     $("vide").hidden = vus.length > 0;
     $("vide").textContent = membres.length ? "Aucun membre ne correspond à cette recherche ou à ces filtres." : "Aucun membre pour l'instant.";
+  }
+
+  function boutonBulletin(m) {
+    const n = annee(), b = element("button", `Imprimer le bulletin ${n}`);
+    b.type = "button";
+    b.addEventListener("click", () => Bulletins.ouvrir(n, [m]));
+    return b;
   }
 
   // Affiliations du membre dont la fiche est ouverte
@@ -134,7 +144,7 @@ const Membres = (() => {
     const info = element("p", message, "info");
     info.setAttribute("role", "status");
     bloc.replaceChildren(element("h3", "Affiliations"), info, ...lignes,
-      Affiliations.pour(m.id, annee()) ? "" : bouton(`Affilier pour ${annee()}`, "principal", annee()));
+      Affiliations.pour(m.id, annee()) ? boutonBulletin(m) : bouton(`Affilier pour ${annee()}`, "principal", annee()));
   }
 
   function lire() {
@@ -230,6 +240,9 @@ const Membres = (() => {
   $("ajouter").addEventListener("click", () => ouvrir(null));
   const informer = (texte) => { $("info").textContent = texte; charger(); };
   $("ouvrir-tarifs").addEventListener("click", () => Annees.ouvrirTarifs(annee(), informer));
+  // Les bulletins suivent la recherche et les filtres
+  $("imprimer").addEventListener("click", () => Bulletins.ouvrir(annee(),
+    trouver().filter((m) => Affiliations.pour(m.id, annee()))));
   $("exporter").addEventListener("click", async () => {
     $("exporter").disabled = true;
     $("export-info").textContent = "Préparation du fichier…";
