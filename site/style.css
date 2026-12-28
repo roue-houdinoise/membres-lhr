@@ -117,3 +117,25 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
   .lettre li { margin-bottom: 1.2mm; }
 }
 #renouveler, #imprimer { margin-top: .8rem; }
+#presence { margin-top: .5rem; }
+
+/* Liste de présence */
+@page feuille-a4 { size: A4; margin: 10mm; }
+@page feuille-a3 { size: A3; margin: 12mm; }
+@media print {
+  .presence { --hauteur: 256mm; font-size: 8.5pt; }
+  .presence.a4 { page: feuille-a4; }
+  .presence.a3 { page: feuille-a3; --hauteur: 372mm; font-size: 11pt; }
+  .presence header { justify-content: space-between; align-items: baseline; padding-bottom: 3mm; }
+  .presence h1 { flex: none; font-size: 1.4em; text-transform: none; }
+  .presence header p { margin: 0; font-weight: 700; white-space: pre; }
+  .colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; padding-right: .5mm; }
+  .page.presence table { margin: 0; table-layout: fixed; }
+  .page.presence tr { height: calc(var(--hauteur) / (var(--lignes) + 1)); }
+  .page.presence th, .page.presence td { width: auto; padding: 0 1mm; line-height: 1; white-space: nowrap; overflow: hidden; text-align: left; }
+  .page.presence td.long { font-size: .78em; }
+  .page.presence th:nth-child(1) { width: 8%; }
+  .page.presence th:nth-child(2) { width: 33%; }
+  .page.presence th:nth-child(3) { width: 27%; }
+  .page.presence td:nth-child(2) { font-weight: 700; }
+}

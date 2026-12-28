@@ -53,6 +53,7 @@
     </dl>
     <button type="button" id="renouveler" class="principal" hidden></button>
     <button type="button" id="imprimer"></button>
+    <button type="button" id="presence"></button>
     <label for="recherche">Rechercher</label>
     <input id="recherche" type="search" placeholder="Nom, prénom, e-mail ou téléphone" autocomplete="off">
     <div class="filtres">
@@ -214,6 +215,22 @@
   </div>
 </dialog>
 
+<dialog id="presences" class="petit" aria-labelledby="pres-dialogue-titre">
+  <h2 id="pres-dialogue-titre"></h2>
+  <p class="aide">Seuls les cyclistes en règle de cotisation y figurent.</p>
+  <label for="pres-titre">Titre</label>
+  <input id="pres-titre" value="Présences hebdomadaires" maxlength="80" autocomplete="off">
+  <label for="pres-date">Date (videz-la pour l'écrire à la main)</label>
+  <input id="pres-date" type="date">
+  <label for="pres-format">Papier</label>
+  <select id="pres-format"><option value="a4">A4</option><option value="a3">A3, comme le modèle du club</option></select>
+  <p id="pres-nombre" role="status"></p>
+  <div class="actions">
+    <button type="button" class="principal" id="pres-imprimer">Imprimer</button>
+    <button type="button" id="pres-annuler">Fermer</button>
+  </div>
+</dialog>
+
 <dialog id="textes" aria-labelledby="textes-titre">
   <form id="textes-form" novalidate>
     <h2 id="textes-titre">Textes du bulletin</h2>
@@ -253,6 +270,7 @@
 <script src="affiliations.js"></script>
 <script src="export.js"></script>
 <script src="bulletins.js"></script>
+<script src="presences.js"></script>
 <script src="membres.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>

@@ -17,6 +17,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 5. **Import de départ et export Excel** : reprise de la liste actuelle, puis export servant de sauvegarde.
 
 6. **Bulletins d'adhésion** : impression ou PDF, pour un membre ou selon les filtres, avec lettre du comité en option. Les textes se modifient dans l'application. Seules les coordonnées du membre sont préremplies.
+7. **Liste de présence** à signer (A4 ou A3), d'après le modèle du club : seulement les cyclistes en règle de cotisation pour l'année choisie.
 
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
