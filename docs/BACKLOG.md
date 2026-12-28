@@ -8,4 +8,5 @@
 | Liste de signatures pour l'assemblée générale | Claude (d'après le Drive) | 26/12/2026 |
 | Accès des membres à leur fiche | Claude | 26/12/2026 |
 | Paiement en ligne | Claude | 26/12/2026 |
-| Stock et commandes d'équipements | Claude | 26/12/2026 |
+| Commandes d'équipements (article, taille, paiement, remise) et stock | Olivier | 28/12/2026 |
+| Événements : deux soupers par an, voyage en car (inscriptions, places, paiements) | Olivier | 28/12/2026 |
