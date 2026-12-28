@@ -41,9 +41,6 @@ fieldset { margin: 0 0 1rem; padding: 0; border: 0; min-width: 0; display: grid;
 legend { padding: .6rem 0 0; font-weight: 700; color: var(--vert); }
 fieldset > div { min-width: 0; }
 .large { grid-column: 1 / -1; }
-.case { display: flex; align-items: center; gap: .6rem; min-height: 46px; align-self: end; }
-.case input { width: 24px; min-height: 24px; }
-.case label { margin: 0; }
 .actions { display: grid; gap: .6rem; margin-top: 1rem; }
 .actions .principal { margin: 0; }
 .danger { color: var(--rouge); border-color: var(--rouge); font-weight: 600; }
@@ -67,7 +64,18 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 #historique h3 { margin: .6rem 0; color: var(--vert); font-size: 1rem; }
 #historique .info { margin: 0 0 .6rem; }
 .ligne { display: grid; grid-template-columns: auto 1fr; gap: 0 1rem; margin-bottom: .5rem; padding: .6rem .8rem; text-align: left; border-color: #dde3e0; }
-.ligne span:last-child { grid-column: 1 / -1; color: #55605b; font-size: .95rem; overflow-wrap: anywhere; }
+.ligne .detail { grid-column: 1 / -1; color: #55605b; font-size: .95rem; overflow-wrap: anywhere; }
 .ligne .etat { text-align: right; }
 #historique .principal { margin-top: .3rem; }
 .total { margin: 0 0 .5rem; font-size: 1.2rem; font-weight: 700; }
+
+/* Tarifs et renouvellement */
+.ligne-annee button { width: auto; margin-left: auto; }
+#liste .arenouveler { color: #b45309; }
+#renouv-liste { list-style: none; margin: .8rem 0; padding: 0; }
+#renouv-liste label { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .6rem .2rem; border-bottom: 1px solid #dde3e0; font-weight: 400; cursor: pointer; }
+#renouv-liste input { flex: none; width: 24px; min-height: 24px; }
+#renouv-liste strong, #renouv-liste span span { display: block; overflow-wrap: anywhere; }
+#renouv-liste span span { color: #55605b; font-size: .95rem; }
+.resume { margin: 0; font-weight: 600; }
+.compteurs.deux { grid-template-columns: repeat(2, 1fr); margin-top: .5rem; }

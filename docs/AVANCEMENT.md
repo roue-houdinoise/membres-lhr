@@ -16,7 +16,7 @@ Le prototype club-velo.zip n'est pas mis en ligne ; il servira de base à l'éta
 1. Connexion sécurisée : validée et en ligne le 26/12/2026
 2. Fiches des membres : validées et en ligne le 26/12/2026. Fiches inventées à supprimer avant l'import
 3. Affiliations et cotisations par année : validées et en ligne le 26/12/2026
-4. Années à venir (renouvellement et tarifs) : plan à valider
-5. Import de départ et export Excel
+4. Années à venir et carte de la fédération : validées et en ligne le 28/12/2026. Reste à supprimer la colonne membres.fbc, devenue inutile
+5. Import de départ et export Excel : plan à valider
 
 À faire avant l'ouverture aux autres responsables : rendre le site Netlify public (il est réservé au compte Netlify pendant les tests).

@@ -15,11 +15,13 @@ const Membres = (() => {
   async function charger() {
     const ceTour = ++tour;
     if (!membres.length && !$("info").textContent) $("info").textContent = "Chargement des membres…";
-    const [m, a] = await Promise.all([lireTout("membres"), lireTout("affiliations")]);
+    const [m, a, t] = await Promise.all([lireTout("membres"), lireTout("affiliations"), lireTout("tarifs", "annee")]);
     if (ceTour !== tour) return;
-    if (m.error || a.error) { $("info").textContent = messageErreur(m.error || a.error); return; }
+    const erreur = m.error || a.error || t.error;
+    if (erreur) { $("info").textContent = messageErreur(erreur); return; }
     if ($("info").textContent.startsWith("Chargement")) $("info").textContent = "";
     Affiliations.definir(a.data);
+    Annees.definir(t.data);
     remplirAnnees();
     membres = m.data.sort((a, b) => ordre.compare(a.nom, b.nom) || ordre.compare(a.prenom, b.prenom));
     dessiner();
@@ -38,26 +40,42 @@ const Membres = (() => {
     tour++;
     membres = []; ouvert = null;
     form.reset();
-    Affiliations.vider();
+    Affiliations.vider(); Annees.vider();
     $("annee").replaceChildren();
-    for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe"]) $(id).value = "";
+    for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).value = "";
     $("info").textContent = ""; $("historique").replaceChildren();
     if ($("question").open) $("question").close();
     if ($("fiche").open) $("fiche").close();
     dessiner();
   }
 
+  // Situation d'un membre pour l'année choisie
+  function situation(m) {
+    const n = annee(), a = Affiliations.pour(m.id, n);
+    if (a) return { ...(a.paye ? { code: "paye", texte: "Inscription payée" } : { code: "apayer", texte: "Inscription à payer" }), carte: Affiliations.carte(a) };
+    const derniere = Affiliations.de(m.id).find((x) => x.annee < n)?.annee;
+    if (!derniere) return { code: "non", texte: `Non affilié en ${n}` };
+    if (derniere === n - 1 && n > new Date().getFullYear()) return { code: "arenouveler", texte: "À renouveler" };
+    return { code: "ancien", texte: `Ancien membre (dernière année : ${derniere})` };
+  }
+
+  const aRenouveler = () => membres
+    .map((membre) => ({ membre, avant: Affiliations.pour(membre.id, annee() - 1) }))
+    .filter(({ membre, avant }) => avant && !Affiliations.pour(membre.id, annee()));
+
   function trouver() {
     const mots = simple($("recherche").value).split(" ").filter(Boolean);
     const numero = chiffres($("recherche").value);
     const estNumero = numero.length >= 3 && !/[a-z@]/i.test($("recherche").value);
-    const etat = $("filtre-etat").value, type = $("filtre-type").value, statut = $("filtre-statut").value, groupe = $("filtre-groupe").value;
+    const etat = $("filtre-etat").value, type = $("filtre-type").value, statut = $("filtre-statut").value, groupe = $("filtre-groupe").value, carte = $("filtre-carte").value;
     return membres.filter((m) => {
       const a = Affiliations.pour(m.id, annee());
-      if (etat === "affilie" && !a || etat === "non" && a || etat === "paye" && !a?.paye || etat === "apayer" && (!a || a.paye)) return false;
+      if (etat === "affilie" ? !a : etat === "non" ? a : etat && situation(m).code !== etat) return false;
       if (type && a?.type !== type) return false;
       // Le comité fait partie de l'assemblée générale
       if (statut === "ag" ? !["ag", "comite"].includes(a?.statut) : statut && a?.statut !== statut) return false;
+      const c = Affiliations.carte(a)?.code;
+      if (carte === "oui" ? !c : carte === "sans" ? !a || c : carte && c !== carte) return false;
       if (groupe && String(m.groupe ?? "aucun") !== groupe) return false;
       if (estNumero && [m.gsm, m.telephone].some((t) => chiffres(t).includes(numero))) return true;
       const texte = simple([m.nom, m.prenom, m.email, m.gsm, m.telephone].join(" "));
@@ -73,13 +91,20 @@ const Membres = (() => {
     $("nb-affilies").textContent = affiliations.length;
     $("nb-payes").textContent = payes;
     $("nb-apayer").textContent = affiliations.length - payes;
+    const cartes = affiliations.map((a) => Affiliations.carte(a)).filter(Boolean);
+    $("nb-cartes").textContent = cartes.length;
+    $("nb-cartes-apayer").textContent = cartes.filter((c) => c.code === "apayer").length;
+    const candidats = annee() >= new Date().getFullYear() ? aRenouveler().length : 0;
+    $("renouveler").hidden = !candidats;
+    $("renouveler").textContent = `Renouveler les membres de ${annee() - 1} (${candidats})`;
     $("liste").replaceChildren(...vus.map((m) => {
-      const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee());
+      const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee()), s = situation(m);
       bouton.type = "button";
       bouton.append(element("strong", nomComplet(m)),
         element("span", [m.gsm || m.telephone, m.localite, m.groupe && `Groupe ${m.groupe}`].filter(Boolean).join(" · ")),
         a ? element("span", `${Affiliations.TYPES[a.type]} · ${Affiliations.STATUTS[a.statut]}`) : "",
-        element("span", a ? (a.paye ? "Payé" : "À payer") : `Non affilié en ${annee()}`, "etat " + (a ? (a.paye ? "paye" : "apayer") : "")));
+        element("span", s.texte, "etat " + s.code),
+        s.carte ? element("span", `Carte FBC : ${s.carte.texte}`, "etat " + { payee: "paye", apayer: "apayer" }[s.carte.code]) : "");
       bouton.addEventListener("click", () => ouvrir(m));
       li.append(bouton);
       return li;
@@ -103,7 +128,7 @@ const Membres = (() => {
     const lignes = Affiliations.de(m.id).map((a) => {
       const b = bouton("", "ligne", a.annee);
       b.append(element("strong", String(a.annee)), element("span", Affiliations.etat(a), "etat " + (a.paye ? "paye" : "apayer")),
-        element("span", Affiliations.resume(a)));
+        element("span", Affiliations.resume(a), "detail"), a.carte ? element("span", Affiliations.resumeCarte(a), "detail") : "");
       return b;
     });
     const info = element("p", message, "info");
@@ -116,17 +141,13 @@ const Membres = (() => {
     const v = {};
     for (const c of CHAMPS) v[c] = form.elements[c].value.trim() || null;
     if (v.groupe) v.groupe = Number(v.groupe);
-    v.fbc = form.elements.fbc.checked;
     return v;
   }
 
   function ouvrir(m) {
     ouvert = m;
     form.reset();
-    if (m) {
-      for (const c of CHAMPS) form.elements[c].value = m[c] ?? "";
-      form.elements.fbc.checked = m.fbc;
-    }
+    if (m) for (const c of CHAMPS) form.elements[c].value = m[c] ?? "";
     depart = JSON.stringify(lire());
     $("fiche-titre").textContent = m ? nomComplet(m) : "Nouveau membre";
     $("supprimer").hidden = !m;
@@ -207,7 +228,10 @@ const Membres = (() => {
   $("annuler").addEventListener("click", quitter);
   $("fiche").addEventListener("cancel", (e) => { e.preventDefault(); if (!$("annuler").disabled) quitter(); });
   $("ajouter").addEventListener("click", () => ouvrir(null));
-  for (const id of ["recherche", "annee", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe"]) $(id).addEventListener("input", dessiner);
+  const informer = (texte) => { $("info").textContent = texte; charger(); };
+  $("ouvrir-tarifs").addEventListener("click", () => Annees.ouvrirTarifs(annee(), informer));
+  $("renouveler").addEventListener("click", () => Annees.ouvrirRenouvellement(annee(), aRenouveler(), informer));
+  for (const id of ["recherche", "annee", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).addEventListener("input", dessiner);
 
   return { charger, vider };
 })();
