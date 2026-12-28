@@ -25,3 +25,4 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Prochaines idées choisies par l'utilisateur, à commencer quand il le demande : événements, puis équipements
 - Événements, partie 1 (création, inscriptions, accompagnants, paiements, totaux) : validée et en ligne le 28/12/2026
 - Événements, partie 2 (réservations, à payer, départ du car, feuille vide, export Excel) : validée et en ligne le 28/12/2026. Deux événements d'essai à supprimer
+- Choix du papier A4 ou A3 pour les listes des événements : codé, à tester

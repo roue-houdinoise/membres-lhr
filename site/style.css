@@ -183,3 +183,12 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
   .page.liste-ev .haute td { height: 8.5mm; padding-block: 0; }
   .bilan { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4mm; align-items: start; }
 }
+.ligne-annee h3 { margin-right: auto !important; }
+.ligne-annee + .deux-boutons { margin-top: .5rem; }
+@media print {
+  /* En A3, tout est agrandi pour être lu de loin */
+  .liste-ev.a3 { page: feuille-a3; font-size: 14pt; }
+  .liste-ev.a3 h1 { font-size: 23pt; }
+  .liste-ev.a3 h2, .liste-ev.a3 header p { font-size: 17pt; }
+  .page.liste-ev.a3 .haute td { height: 12mm; }
+}

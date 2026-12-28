@@ -38,7 +38,7 @@ const Listes = (() => {
   }
 
   function page(ev, titre, ...contenu) {
-    const p = element("section", "", "page liste-ev"), h = element("header");
+    const p = element("section", "", `page liste-ev ${$("li-papier").value}`), h = element("header");
     const heure = ev.heure ? ` à ${ev.heure.slice(0, 5).replace(":", "h")}` : "";
     const date = new Intl.DateTimeFormat("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(ev.date));
     h.append(element("h1", ev.nom), element("p", titre));
