@@ -10,7 +10,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 - Les membres du club n'ont pas accès à l'application.
 
 ## Fonctionnalités V1
-1. **Connexion sécurisée** : seuls les responsables autorisés voient les données.
+1. **Connexion sécurisée** : seuls les responsables autorisés voient les données. Chacun peut changer son mot de passe.
 2. **Fiches des membres** : ajouter, modifier, supprimer et rechercher. Chaque fiche reprend les informations de l'Excel (coordonnées, naissance, téléphone du contact d'urgence, groupe 1 à 5).
 3. **Affiliation par année** : type, statut, cotisation, équipement et paiement. On choisit l'année à l'écran et on peut y ajouter un membre à tout moment, y compris en 2026 après l'import.
 4. **Cotisations des années à venir** : ouvrir 2027, 2028, etc., renouveler les membres qui restent, fixer les tarifs de l'année et voir qui doit encore payer.
