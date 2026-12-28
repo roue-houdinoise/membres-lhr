@@ -116,3 +116,4 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
   .lettre ul { margin: 0 0 3mm; padding-left: 6mm; }
   .lettre li { margin-bottom: 1.2mm; }
 }
+#renouveler, #imprimer { margin-top: .8rem; }

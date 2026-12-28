@@ -97,7 +97,9 @@ const Membres = (() => {
     const candidats = annee() >= new Date().getFullYear() ? aRenouveler().length : 0;
     $("renouveler").hidden = !candidats;
     $("renouveler").textContent = `Renouveler les membres de ${annee() - 1} (${candidats})`;
-    $("imprimer").disabled = !vus.some((m) => Affiliations.pour(m.id, annee()));
+    const aImprimer = vus.filter((m) => Affiliations.pour(m.id, annee())).length;
+    $("imprimer").disabled = !aImprimer;
+    $("imprimer").textContent = `Imprimer les bulletins d'adhésion ${annee() || ""} (${aImprimer})`;
     $("liste").replaceChildren(...vus.map((m) => {
       const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee()), s = situation(m);
       bouton.type = "button";
