@@ -26,9 +26,9 @@ const Bulletins = (() => {
     return d;
   }
 
-  function ligne(coche, texte, montant, classe) {
-    const tr = element("tr", "", classe);
-    tr.append(element("td", (coche === null ? "" : coche ? "☒ " : "☐ ") + texte), element("td", montant));
+  function ligne(texte, prix) {
+    const tr = element("tr");
+    tr.append(element("td", texte), element("td", `☐ ${euros(prix)}`));
     return tr;
   }
 
@@ -39,9 +39,8 @@ const Bulletins = (() => {
     return h;
   }
 
-  function page(m, a, annee) {
+  function page(m, annee) {
     const p = element("section", "", "page"), t = Annees.tarif(annee);
-    const prix = (type) => a.type === type && a.cotisation !== null ? Number(a.cotisation) : t[type];
     const bloc = (classe, ...champs) => { const d = element("div", "", classe); d.append(...champs); return d; };
     const adresse = [m.rue, [m.numero, m.boite && `bte ${m.boite}`].filter(Boolean).join(" ")].filter(Boolean).join(", ");
     p.append(entete(remplir("titre", annee) || `Bulletin d'adhésion ${annee}`),
@@ -52,20 +51,14 @@ const Bulletins = (() => {
         bloc("", champ("Adresse", adresse), champ("Code postal", m.code_postal), champ("Localité", m.localite)),
         bloc("", champ("Tél.", m.telephone), champ("GSM", m.gsm), champ("Tél. contact d'urgence", m.contact_urgence), champ("E-mail", m.email))));
 
-    // La carte de la fédération n'y figure pas : elle est gérée à part de l'inscription
-    const table = element("table"), corps = element("tbody"), equipement = Number(a.montant_equipement);
-    const tete = element("tr");
+    // Seules les coordonnées sont préremplies : le choix, le montant reçu et la date se complètent à la main
+    const table = element("table"), corps = element("tbody"), tete = element("tr");
     tete.append(element("th", "Adhésion au club"), element("th", "Prix"));
-    corps.append(tete, ligne(a.type === "cycliste", "Cotisation membre cyclo", euros(prix("cycliste"))),
-      ligne(a.type === "sympathisant", "Cotisation membre sympathisant", euros(prix("sympathisant"))));
-    if (a.equipement || equipement) corps.append(ligne(true, `Équipement : ${a.equipement || "non précisé"}`, euros(equipement)));
-    corps.append(ligne(null, "Total", euros(prix(a.type) + equipement), "total-ligne"));
+    corps.append(tete, ligne("Cotisation membre cyclo", t.cycliste), ligne("Cotisation membre sympathisant", t.sympathisant));
     table.append(corps);
 
     const recu = element("div");
-    const paye = a.paye && a.cotisation !== null;
-    recu.append(champ("Reçu la somme de", paye ? euros(Number(a.cotisation) + equipement) : "                    €"),
-      champ("Le", paye && a.date_paiement ? dateFr(a.date_paiement) : "        /        /"), champ("Signature et cachet", ""));
+    recu.append(champ("Reçu la somme de", "                    €"), champ("Le", "        /        /"), champ("Signature et cachet", ""));
     p.append(table, bloc("cadre deux bas", recu, element("div", remplir("paiement", annee), "texte")));
     const note = remplir("note", annee);
     if (note) p.append(element("p", note, "texte"));
@@ -93,11 +86,11 @@ const Bulletins = (() => {
     return p;
   }
 
-  // liste : [{ membre, affiliation }]
+  // liste : membres affiliés pour cette année
   async function ouvrir(annee, liste) {
     choix = { annee, liste };
     $("bulletins-titre").textContent = liste.length === 1
-      ? `Bulletin ${annee} – ${liste[0].membre.nom} ${liste[0].membre.prenom}` : `Bulletins ${annee}`;
+      ? `Bulletin ${annee} – ${liste[0].nom} ${liste[0].prenom}` : `Bulletins ${annee}`;
     $("bulletins-erreur").textContent = "";
     compter();
     $("bulletins-imprimer").disabled = true;
@@ -115,13 +108,13 @@ const Bulletins = (() => {
   async function imprimer() {
     const { annee, liste } = choix;
     const avecLettre = $("avec-lettre").checked;
-    $("impression").replaceChildren(...liste.flatMap(({ membre, affiliation }) =>
-      avecLettre ? [page(membre, affiliation, annee), lettre(annee)] : [page(membre, affiliation, annee)]));
+    $("impression").replaceChildren(...liste.flatMap((membre) =>
+      avecLettre ? [page(membre, annee), lettre(annee)] : [page(membre, annee)]));
     await $("impression").querySelector("img").decode().catch(() => {});
     if (!$("bulletins").open) { $("impression").replaceChildren(); return; }
     $("bulletins").close();
     // Le titre de la page devient le nom proposé pour le PDF
-    document.title = liste.length === 1 ? `Bulletin ${annee} - ${liste[0].membre.nom} ${liste[0].membre.prenom}` : `Bulletins ${annee} - La Roue Houdinoise`;
+    document.title = liste.length === 1 ? `Bulletin ${annee} - ${liste[0].nom} ${liste[0].prenom}` : `Bulletins ${annee} - La Roue Houdinoise`;
     window.print();
   }
 

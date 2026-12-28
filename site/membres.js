@@ -117,7 +117,7 @@ const Membres = (() => {
   function boutonBulletin(m) {
     const n = annee(), b = element("button", `Imprimer le bulletin ${n}`);
     b.type = "button";
-    b.addEventListener("click", () => Bulletins.ouvrir(n, [{ membre: m, affiliation: Affiliations.pour(m.id, n) }]));
+    b.addEventListener("click", () => Bulletins.ouvrir(n, [m]));
     return b;
   }
 
@@ -239,8 +239,8 @@ const Membres = (() => {
   const informer = (texte) => { $("info").textContent = texte; charger(); };
   $("ouvrir-tarifs").addEventListener("click", () => Annees.ouvrirTarifs(annee(), informer));
   // Les bulletins suivent la recherche et les filtres
-  $("imprimer").addEventListener("click", () => Bulletins.ouvrir(annee(), trouver()
-    .map((membre) => ({ membre, affiliation: Affiliations.pour(membre.id, annee()) })).filter((x) => x.affiliation)));
+  $("imprimer").addEventListener("click", () => Bulletins.ouvrir(annee(),
+    trouver().filter((m) => Affiliations.pour(m.id, annee()))));
   $("exporter").addEventListener("click", async () => {
     $("exporter").disabled = true;
     $("export-info").textContent = "Préparation du fichier…";

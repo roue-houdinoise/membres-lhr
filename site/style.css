@@ -108,7 +108,6 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
   .page table { margin-bottom: 4mm; border-collapse: collapse; width: 100%; break-inside: avoid; }
   .page th, .page td { padding: 2.5mm 3mm; border: 1px solid #000; text-align: left; }
   .page th:last-child, .page td:last-child { width: 32mm; text-align: right; }
-  .total-ligne { font-weight: 700; }
   .bas > * { min-height: 42mm; }
   .bas span { white-space: pre; }
   .texte { white-space: pre-line; }
