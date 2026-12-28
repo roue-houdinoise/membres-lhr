@@ -64,6 +64,8 @@
     <p id="info" class="info" role="status"></p>
     <ul id="liste"></ul>
     <p id="vide" class="aide" hidden></p>
+    <button type="button" id="imprimer">Imprimer les bulletins d'adhésion</button>
+    <p class="aide">Pour l'année choisie et les membres affichés : utilisez les filtres pour n'en imprimer qu'une partie.</p>
     <button type="button" id="exporter">Exporter vers Excel</button>
     <p class="aide">Tous les membres et toutes leurs affiliations, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
     <p id="export-info" class="info" role="status"></p>
@@ -200,6 +202,42 @@
   </form>
 </dialog>
 
+<dialog id="bulletins" class="petit" aria-labelledby="bulletins-titre">
+  <h2 id="bulletins-titre"></h2>
+  <p id="bulletins-nombre" role="status"></p>
+  <div class="case"><input id="avec-lettre" type="checkbox"><label for="avec-lettre">Ajouter la lettre du comité (une page de plus par membre)</label></div>
+  <p class="aide">Dans la fenêtre suivante, choisissez votre imprimante ou « Enregistrer au format PDF ».</p>
+  <p id="bulletins-erreur" class="erreur" role="alert"></p>
+  <div class="actions">
+    <button type="button" class="principal" id="bulletins-imprimer">Imprimer</button>
+    <button type="button" id="bulletins-textes">Modifier les textes</button>
+    <button type="button" id="bulletins-annuler">Fermer</button>
+  </div>
+</dialog>
+
+<dialog id="textes" aria-labelledby="textes-titre">
+  <form id="textes-form" novalidate>
+    <h2 id="textes-titre">Textes du bulletin</h2>
+    <p class="aide">Ils servent pour toutes les années et tous les responsables. L'application remplace {année}, {cyclo} et {sympathisant} par l'année et les tarifs.</p>
+    <label for="x-titre">Titre</label>
+    <input id="x-titre" name="titre" maxlength="200" autocomplete="off">
+    <label for="x-paiement">Paiement (compte bancaire)</label>
+    <textarea id="x-paiement" name="paiement" rows="3" maxlength="1000"></textarea>
+    <label for="x-note">Note en bas du bulletin (facultatif)</label>
+    <textarea id="x-note" name="note" rows="3" maxlength="1000"></textarea>
+    <label for="x-lettre">Lettre du comité</label>
+    <textarea id="x-lettre" name="lettre" rows="14" maxlength="10000"></textarea>
+    <p class="aide">Laissez une ligne vide entre deux paragraphes. Commencez une ligne par « - » pour faire une liste.</p>
+    <p id="textes-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="textes-enregistrer">Enregistrer</button>
+      <button type="button" id="textes-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="impression"></div>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -215,6 +253,7 @@
 <script src="annees.js"></script>
 <script src="affiliations.js"></script>
 <script src="export.js"></script>
+<script src="bulletins.js"></script>
 <script src="membres.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>

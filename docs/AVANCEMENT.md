@@ -20,3 +20,5 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 
 ## Après la V1
 - Bouton « Changer mon mot de passe » : validé et en ligne le 28/12/2026
+- Bulletins d'adhésion à imprimer, textes modifiables : codés, à tester
+- Prochaines idées choisies par l'utilisateur, à commencer quand il le demande : événements, puis équipements

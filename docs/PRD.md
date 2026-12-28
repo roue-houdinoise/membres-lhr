@@ -16,6 +16,8 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 4. **Cotisations des années à venir** : ouvrir 2027, 2028, etc., renouveler les membres qui restent, fixer les tarifs de l'année et voir qui doit encore payer.
 5. **Import de départ et export Excel** : reprise de la liste actuelle, puis export servant de sauvegarde.
 
+6. **Bulletins d'adhésion** : impression ou PDF, pour un membre ou selon les filtres, avec lettre du comité en option. Les textes se modifient dans l'application. La carte de la fédération n'y figure pas.
+
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
 - **Type** : cycliste ou sympathisant.
@@ -40,13 +42,12 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 ## Hors cadre
 - Présences aux sorties et cadeau d'assiduité (30 présences)
 - Envoi d'e-mails de rappel
-- Bulletins d'adhésion en PDF
 - Accès des membres à leur propre fiche
 - Paiement en ligne
 - Stock et commandes d'équipements
 
 ## V2
-À choisir après quelques semaines d'utilisation. Candidats : bulletins PDF préremplis, liste de signatures pour l'assemblée générale, présences aux sorties.
+À choisir après quelques semaines d'utilisation. Candidats : liste de signatures pour l'assemblée générale, présences aux sorties.
 
 ## Niveau d'ambition
 - Environ 115 membres et quelques responsables.
