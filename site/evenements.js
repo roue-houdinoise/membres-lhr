@@ -10,6 +10,7 @@ const Evenements = (() => {
     car: [{ nom: "Membre ou conjoint", prix: 0 }, { nom: "Enfant de moins de 12 ans", prix: 0 }, { nom: "Autre personne", prix: 25 }],
   };
   const CHANGE = "a été modifié entre-temps. Fermez cette fenêtre, puis rouvrez-la pour voir la dernière version.";
+  const COMPLET = "Toutes les places sont prises. Désinscrivez d'abord quelqu'un ou augmentez le nombre de places de l'événement.";
   let evenements = [], inscriptions = [], courant = null, tour = 0;
 
   const dateLongue = (d) => new Intl.DateTimeFormat("fr-BE", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
@@ -107,7 +108,9 @@ const Evenements = (() => {
     $("ev-place-libre").textContent = libres > 0 && attente.length
       ? `Une place est libre. Première personne en attente : ${nomComplet(attente[0])}. Ouvrez sa ligne pour l'inscrire.` : "";
     const impayes = Listes.impayes(toutes).length;
-    $("li-reservations").disabled = !toutes.length;
+    $("li-reservations").disabled = !inscrits.length;
+    $("li-attente").hidden = !attente.length;
+    $("li-attente").textContent = `Liste d'attente (${attente.length})`;
     $("li-apayer").disabled = !impayes;
     $("li-apayer").textContent = `Liste à payer (${impayes})`;
     $("li-depart").hidden = ev.type !== "car";
@@ -192,6 +195,9 @@ const Evenements = (() => {
     if (ce.date_limite.value > ce.date.value) return erreur(ce.date_limite, "La date limite d'inscription est après l'événement.");
     const places = ce.places.value.trim();
     if (places && !/^[1-9]\d{0,3}$/.test(places)) return erreur(ce.places, "Le nombre de places n'est pas valide.");
+    const dejaInscrits = evOuvert ? de(evOuvert).filter((i) => !i.attente).length : 0;
+    const TROP = (n) => `Il y a déjà ${n} inscrit${n > 1 ? "s" : ""} : le nombre de places ne peut pas être plus petit.`;
+    if (places && Number(places) < dejaInscrits) return erreur(ce.places, TROP(dejaInscrits));
     if (!tarifs.length) return erreur($("ev-ajouter-tarif"), "Indiquez au moins un tarif.");
     for (const t of tarifs) {
       if (!t.nom) return erreur(t.champs[0], "Donnez un nom à chaque tarif.");
@@ -217,7 +223,7 @@ const Evenements = (() => {
     }
     occupeEv(false);
     if (!$("ev-dialogue").open) return;
-    if (error) { $("ev-erreur").textContent = messageErreur(error); return; }
+    if (error) { $("ev-erreur").textContent = error.code === "P0001" ? "Il y a déjà plus d'inscrits que ce nombre de places." : messageErreur(error); return; }
     if (!data.length) { $("ev-erreur").textContent = "Cet événement " + CHANGE; charger(); return; }
     $("ev-dialogue").close();
     $("ev-info").textContent = suite ? "Événement enregistré, mais certains prix n'ont pas pu être complétés. Enregistrez-le à nouveau." : "Événement enregistré.";
@@ -354,7 +360,10 @@ const Evenements = (() => {
     const { error } = await db.from("inscriptions").insert(lignes);
     occupeAj(false);
     if (!$("aj-dialogue").open) return;
-    if (error) { $("aj-erreur").textContent = error.code === "23505" ? "Un de ces membres vient d'être inscrit par un autre responsable. Retirez-le, puis réessayez." : messageErreur(error); chercherMembre(); return; }
+    if (error) { $("aj-erreur").textContent = {
+      23505: "Un de ces membres vient d'être inscrit par un autre responsable. Retirez-le, puis réessayez.",
+      P0001: "Un autre responsable vient de prendre les dernières places. Enregistrez à nouveau : les personnes en trop iront en liste d'attente.",
+    }[error.code] ?? messageErreur(error); await charger(); if ($("aj-dialogue").open) { chercherMembre(); calculerAjout(); } return; }
     const attente = lignes.filter((l) => l.attente).length;
     $("aj-dialogue").close();
     $("ev-info").textContent = `${lignes.length} personne${lignes.length > 1 ? "s" : ""} ajoutée${lignes.length > 1 ? "s" : ""}${attente ? `, dont ${attente} en liste d'attente` : ""}.`;
@@ -423,8 +432,7 @@ const Evenements = (() => {
     const paiement = attente ? { paye: false, mode: null, date_paiement: null } : verifierPaiement(ci, erreur);
     if (!paiement) return;
     if (attente && i.paye && !(await demander("Paiement déjà noté", "En liste d'attente, le paiement noté sera effacé. Pensez à rembourser la personne si nécessaire.", "Mettre en attente", "Revenir", true))) return;
-    if (i.attente && !attente && placesLibres() < 1 &&
-      !(await demander("Plus de place libre", "Toutes les places sont prises. Voulez-vous quand même inscrire cette personne ?", "Inscrire quand même", "Revenir"))) return;
+    if (i.attente && !attente && placesLibres() < 1) return erreur(ci.attente, COMPLET);
     $("in-erreur").textContent = "";
     occupeIn(true);
     // Seul : une nouvelle réservation, sauf s'il l'était déjà
@@ -438,7 +446,7 @@ const Evenements = (() => {
     if (!error && data.length && autres.length) suite = (await db.from("inscriptions").update(paiement).in("id", autres).eq("paye", false)).error;
     occupeIn(false);
     if (!$("in-dialogue").open) return;
-    if (error) { $("in-erreur").textContent = messageErreur(error); return; }
+    if (error) { $("in-erreur").textContent = error.code === "P0001" ? COMPLET : messageErreur(error); if (error.code === "P0001") charger(); return; }
     if (!data.length) { $("in-erreur").textContent = "Cette inscription " + CHANGE.replace("modifié ", "modifiée "); charger(); return; }
     $("in-dialogue").close();
     $("ev-info").textContent = suite ? "Enregistré, mais pas le paiement des autres personnes. Notez-le sur leur ligne."
@@ -488,6 +496,7 @@ const Evenements = (() => {
     ouvrirAjout(i);
   });
   $("li-reservations").addEventListener("click", () => Listes.reservations(courant, de(courant)));
+  $("li-attente").addEventListener("click", () => Listes.attente(courant, de(courant)));
   $("li-apayer").addEventListener("click", () => Listes.aPayer(courant, de(courant)));
   $("li-depart").addEventListener("click", () => Listes.depart(courant, de(courant)));
   $("li-vide").addEventListener("click", () => Listes.vide(courant));
