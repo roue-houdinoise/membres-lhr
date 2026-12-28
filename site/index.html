@@ -68,6 +68,8 @@
     <p class="aide">Tous les membres et toutes leurs affiliations, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
     <p id="export-info" class="info" role="status"></p>
     <p class="aide pied">Connecté : <span id="qui"></span></p>
+    <button type="button" id="changer-mdp">Changer mon mot de passe</button>
+    <p id="mdp-info" class="info" role="status"></p>
   </section>
 </main>
 <dialog id="fiche" aria-labelledby="fiche-titre">
@@ -178,6 +180,26 @@
   </form>
 </dialog>
 
+<dialog id="mdp" class="petit" aria-labelledby="mdp-titre">
+  <form id="mdp-form" novalidate>
+    <h2 id="mdp-titre">Changer mon mot de passe</h2>
+    <p class="aide">Au moins 12 caractères, utilisés nulle part ailleurs. Par exemple, quatre mots sans rapport entre eux.</p>
+    <input name="compte" type="text" autocomplete="username" hidden readonly>
+    <label for="mdp-ancien">Mot de passe actuel</label>
+    <input id="mdp-ancien" name="ancien" type="password" autocomplete="current-password">
+    <label for="mdp-nouveau">Nouveau mot de passe</label>
+    <input id="mdp-nouveau" name="nouveau" type="password" autocomplete="new-password" maxlength="72">
+    <label for="mdp-repete">Répétez le nouveau mot de passe</label>
+    <input id="mdp-repete" name="repete" type="password" autocomplete="new-password" maxlength="72">
+    <div class="case"><input id="mdp-voir" type="checkbox"><label for="mdp-voir">Afficher les mots de passe</label></div>
+    <p id="mdp-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="mdp-enregistrer">Enregistrer</button>
+      <button type="button" id="mdp-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -194,6 +216,7 @@
 <script src="affiliations.js"></script>
 <script src="export.js"></script>
 <script src="membres.js"></script>
+<script src="motdepasse.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
