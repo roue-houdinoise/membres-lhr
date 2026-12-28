@@ -28,10 +28,10 @@ select, textarea { width: 100%; min-height: 46px; padding: .5rem .8rem; font: in
 .barre .principal { width: auto; margin: 0; }
 .info { margin: .8rem 0 0; color: var(--vert); font-weight: 600; }
 .info:empty { display: none; }
-#liste { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .5rem; }
-#liste button { height: 100%; padding: .7rem 1rem; text-align: left; border-color: #dde3e0; }
-#liste strong, #liste span { display: block; overflow-wrap: anywhere; }
-#liste span { color: #55605b; font-size: .95rem; }
+.cartes { list-style: none; margin: 1rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .5rem; }
+.cartes button { height: 100%; padding: .7rem 1rem; text-align: left; border-color: #dde3e0; }
+.cartes strong, .cartes span { display: block; overflow-wrap: anywhere; }
+.cartes span { color: #55605b; font-size: .95rem; }
 .pied { margin-top: 2rem; font-size: .9rem; overflow-wrap: anywhere; }
 dialog { width: min(720px, 100vw - 1rem); max-width: none; max-height: calc(100dvh - 1rem); padding: 1.2rem; border: 0; border-radius: 12px; color: inherit; }
 dialog.petit { width: min(420px, 100vw - 2rem); }
@@ -56,9 +56,9 @@ fieldset > div { min-width: 0; }
 .filtres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(45%, 200px), 1fr)); gap: 0 .6rem; }
 .filtres > div { min-width: 0; }
 .filtres label { font-size: .95rem; }
-#liste .etat, .ligne .etat { font-weight: 600; }
-#liste .paye, .ligne .paye { color: #166534; }
-#liste .apayer, .ligne .apayer { color: #b45309; }
+.cartes .etat, .ligne .etat { font-weight: 600; }
+.cartes .paye, .ligne .paye { color: #166534; }
+.cartes .apayer, .ligne .apayer { color: #b45309; }
 dialog.moyen { width: min(560px, 100vw - 1rem); }
 #historique { margin-bottom: .5rem; padding: .2rem 1rem 1rem; background: var(--fond); border-radius: 10px; }
 #historique h3 { margin: .6rem 0; color: var(--vert); font-size: 1rem; }
@@ -71,7 +71,7 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 
 /* Tarifs et renouvellement */
 .ligne-annee button { width: auto; margin-left: auto; }
-#liste .arenouveler { color: #b45309; }
+.cartes .arenouveler { color: #b45309; }
 #renouv-liste { list-style: none; margin: .8rem 0; padding: 0; }
 #renouv-liste label { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .6rem .2rem; border-bottom: 1px solid #dde3e0; font-weight: 400; cursor: pointer; }
 #renouv-liste input { flex: none; width: 24px; min-height: 24px; }
@@ -139,3 +139,23 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
   .page.presence th:nth-child(3) { width: 27%; }
   .page.presence td:nth-child(2) { font-weight: 700; }
 }
+
+/* Événements */
+.onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.2rem; }
+.onglets button { font-weight: 600; }
+.onglets [aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: #fff; }
+.lignes { white-space: pre-line; margin: .4rem 0 1rem; overflow-wrap: anywhere; }
+#ev-details { margin: 1rem 0; }
+#vue-evenements h2 { overflow-wrap: anywhere; }
+#ev-detail > h2 { margin-top: 1rem; }
+.discret { width: auto; min-height: 40px; border: 0; background: none; color: var(--vert); font-weight: 600; text-decoration: underline; }
+.deux-boutons { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+#ev-argent dd { font-size: 1.25rem; }
+dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
+.ligne-tarif { display: grid; grid-template-columns: 1fr 6rem 46px; gap: .5rem; margin-bottom: .5rem; }
+.ligne-tarif button { padding: 0; }
+#aj-resultats { display: grid; gap: .3rem; margin: .5rem 0; }
+#aj-resultats button { text-align: left; }
+.personne { display: grid; gap: .5rem; margin-top: .7rem; padding: .8rem; background: var(--fond); border-radius: 10px; }
+.sous-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1rem; }
+#in-avec:empty { display: none; }

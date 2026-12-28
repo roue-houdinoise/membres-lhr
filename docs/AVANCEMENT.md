@@ -23,3 +23,5 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Bulletins d'adhésion à imprimer, textes modifiables : validés et en ligne le 28/12/2026
 - Liste de présence à signer : validée et en ligne le 28/12/2026
 - Prochaines idées choisies par l'utilisateur, à commencer quand il le demande : événements, puis équipements
+- Événements, partie 1 (création, inscriptions, paiements, totaux) : codée, à tester
+- Événements, partie 2 (liste des inscrits, feuille vide, liste de départ du car, export Excel) : à faire

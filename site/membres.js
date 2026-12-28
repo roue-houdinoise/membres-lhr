@@ -227,7 +227,7 @@ const Membres = (() => {
 
   async function supprimer() {
     const m = ouvert;
-    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche et toutes ses affiliations seront effacées définitivement. Cette action ne peut pas être annulée.",
+    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche et toutes ses affiliations seront effacées définitivement. Son nom reste dans les événements où il est inscrit. Cette action ne peut pas être annulée.",
       "Supprimer définitivement", "Garder la fiche", true))) return;
     occupe(true);
     const { error } = await db.from("membres").delete().eq("id", m.id);
@@ -260,5 +260,5 @@ const Membres = (() => {
   $("renouveler").addEventListener("click", () => Annees.ouvrirRenouvellement(annee(), aRenouveler(), informer));
   for (const id of ["recherche", "annee", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).addEventListener("input", dessiner);
 
-  return { charger, vider };
+  return { charger, vider, liste: () => membres };
 })();
