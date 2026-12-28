@@ -40,7 +40,7 @@ const Membres = (() => {
     tour++;
     membres = []; ouvert = null;
     form.reset();
-    Affiliations.vider(); Annees.vider(); Bulletins.vider();
+    Affiliations.vider(); Annees.vider(); Bulletins.vider(); Presences.vider();
     $("annee").replaceChildren();
     for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).value = "";
     $("info").textContent = ""; $("export-info").textContent = ""; $("historique").replaceChildren();
@@ -58,6 +58,9 @@ const Membres = (() => {
     if (derniere === n - 1 && n > new Date().getFullYear()) return { code: "arenouveler", texte: "À renouveler" };
     return { code: "ancien", texte: `Ancien membre (dernière année : ${derniere})` };
   }
+
+  // Liste de présence : seulement les cyclistes qui ont payé leur inscription
+  const enRegle = (m) => { const a = Affiliations.pour(m.id, annee()); return !!a && a.paye && a.type === "cycliste"; };
 
   const aRenouveler = () => membres
     .map((membre) => ({ membre, avant: Affiliations.pour(membre.id, annee() - 1) }))
@@ -99,6 +102,9 @@ const Membres = (() => {
     $("renouveler").textContent = `Renouveler les membres de ${annee() - 1} (${candidats})`;
     const aImprimer = vus.filter((m) => Affiliations.pour(m.id, annee())).length;
     $("imprimer").disabled = !aImprimer;
+    const presents = vus.filter(enRegle).length;
+    $("presence").disabled = !presents;
+    $("presence").textContent = `Imprimer la liste de présence ${annee() || ""} (${presents})`;
     $("imprimer").textContent = `Imprimer les bulletins d'adhésion ${annee() || ""} (${aImprimer})`;
     $("liste").replaceChildren(...vus.map((m) => {
       const li = element("li"), bouton = element("button"), a = Affiliations.pour(m.id, annee()), s = situation(m);
@@ -240,6 +246,7 @@ const Membres = (() => {
   $("ajouter").addEventListener("click", () => ouvrir(null));
   const informer = (texte) => { $("info").textContent = texte; charger(); };
   $("ouvrir-tarifs").addEventListener("click", () => Annees.ouvrirTarifs(annee(), informer));
+  $("presence").addEventListener("click", () => Presences.ouvrir(annee(), trouver().filter(enRegle)));
   // Les bulletins suivent la recherche et les filtres
   $("imprimer").addEventListener("click", () => Bulletins.ouvrir(annee(),
     trouver().filter((m) => Affiliations.pour(m.id, annee()))));

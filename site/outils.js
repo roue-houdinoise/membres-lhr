@@ -52,6 +52,14 @@ const Outils = (() => {
   $("question-oui").addEventListener("click", () => $("question").close("oui"));
   $("question-non").addEventListener("click", () => $("question").close("non"));
 
+  // Imprime le contenu de #impression ; le titre devient le nom proposé pour le PDF
+  const titrePage = document.title;
+  function imprimer(titre) {
+    document.title = titre;
+    window.print();
+  }
+  window.addEventListener("afterprint", () => { document.title = titrePage; });
+
   function element(nom, texte, classe) {
     const e = document.createElement(nom);
     if (texte) e.textContent = texte;
@@ -59,5 +67,5 @@ const Outils = (() => {
     return e;
   }
 
-  return { simple, chiffres, euros, versTexte, montant, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, element };
+  return { simple, chiffres, euros, versTexte, montant, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, imprimer, element };
 })();

@@ -2,10 +2,10 @@
 // Bulletins d'adhésion à imprimer (ou à enregistrer en PDF) et leurs textes modifiables
 const Bulletins = (() => {
   const $ = (id) => document.getElementById(id);
-  const { euros, dateFr, element, messageErreur, lireTout, quitterSansEnregistrer } = Outils;
+  const { euros, dateFr, element, messageErreur, lireTout, quitterSansEnregistrer, imprimer: lancerImpression } = Outils;
   const CLES = ["titre", "paiement", "note", "lettre"];
   const form = $("textes-form"), ch = form.elements;
-  let textes = {}, choix = null, depart = "", titrePage = document.title;
+  let textes = {}, choix = null, depart = "";
 
   async function charger() {
     const { data, error } = await lireTout("textes", "cle");
@@ -113,9 +113,7 @@ const Bulletins = (() => {
     await $("impression").querySelector("img").decode().catch(() => {});
     if (!$("bulletins").open) { $("impression").replaceChildren(); return; }
     $("bulletins").close();
-    // Le titre de la page devient le nom proposé pour le PDF
-    document.title = liste.length === 1 ? `Bulletin ${annee} - ${liste[0].nom} ${liste[0].prenom}` : `Bulletins ${annee} - La Roue Houdinoise`;
-    window.print();
+    lancerImpression(liste.length === 1 ? `Bulletin ${annee} - ${liste[0].nom} ${liste[0].prenom}` : `Bulletins ${annee} - La Roue Houdinoise`);
   }
 
   // --- Textes ---
@@ -147,7 +145,6 @@ const Bulletins = (() => {
     $("textes").close();
   }
 
-  window.addEventListener("afterprint", () => { document.title = titrePage; });
   $("avec-lettre").addEventListener("change", compter);
   $("bulletins-imprimer").addEventListener("click", imprimer);
   $("bulletins-textes").addEventListener("click", ouvrirTextes);
