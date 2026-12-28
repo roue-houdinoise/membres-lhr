@@ -33,6 +33,11 @@
   </section>
 
   <section id="accueil" hidden>
+    <nav class="onglets" aria-label="Rubriques">
+      <button type="button" id="onglet-membres" aria-pressed="true">Membres</button>
+      <button type="button" id="onglet-evenements" aria-pressed="false">Événements</button>
+    </nav>
+    <div id="vue-membres">
     <div class="barre">
       <h2>Membres <span id="nombre" class="aide"></span></h2>
       <button type="button" class="principal" id="ajouter">+ Ajouter</button>
@@ -64,11 +69,46 @@
       <div><label for="filtre-carte">Carte FBC</label><select id="filtre-carte"><option value="">Toutes</option><option value="oui">Demandée</option><option value="apayer">À payer</option><option value="payee">Payée</option><option value="nonprecise">Paiement non précisé</option><option value="sans">Sans carte</option></select></div>
     </div>
     <p id="info" class="info" role="status"></p>
-    <ul id="liste"></ul>
+    <ul id="liste" class="cartes"></ul>
     <p id="vide" class="aide" hidden></p>
     <button type="button" id="exporter">Exporter vers Excel</button>
     <p class="aide">Tous les membres et toutes leurs affiliations, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
     <p id="export-info" class="info" role="status"></p>
+    </div>
+
+    <div id="vue-evenements" hidden>
+      <p id="ev-info" class="info" role="status"></p>
+      <div id="ev-tous">
+        <div class="barre">
+          <h2>Événements</h2>
+          <button type="button" class="principal" id="ev-nouveau">+ Nouvel événement</button>
+        </div>
+        <ul id="ev-futurs" class="cartes"></ul>
+        <p id="ev-vide" class="aide">Aucun événement à venir.</p>
+        <h3 id="ev-passes-titre" hidden>Événements passés</h3>
+        <ul id="ev-passes" class="cartes"></ul>
+      </div>
+      <div id="ev-detail" hidden>
+        <button type="button" id="ev-retour" class="discret">← Tous les événements</button>
+        <h2 id="ev-nom"></h2>
+        <p id="ev-resume" class="lignes"></p>
+        <div class="deux-boutons">
+          <button type="button" id="ev-modifier">Modifier</button>
+          <button type="button" id="ev-copier">Copier</button>
+        </div>
+        <dl id="ev-compteurs" class="compteurs"></dl>
+        <dl id="ev-argent" class="compteurs deux"></dl>
+        <p id="ev-details" class="lignes"></p>
+        <p id="ev-place-libre" class="info" role="status"></p>
+        <button type="button" class="principal" id="ev-inscrire">+ Inscrire des personnes</button>
+        <div class="filtres">
+          <div><label for="ev-recherche">Rechercher</label><input id="ev-recherche" type="search" autocomplete="off" placeholder="Nom ou prénom"></div>
+          <div><label for="ev-filtre">Afficher</label><select id="ev-filtre"><option value="">Tous</option><option value="apayer">À payer</option><option value="paye">Payés</option><option value="attente">Liste d'attente</option></select></div>
+        </div>
+        <ul id="ev-liste" class="cartes"></ul>
+        <p id="ev-liste-vide" class="aide"></p>
+      </div>
+    </div>
     <p class="aide pied">Connecté : <span id="qui"></span></p>
     <button type="button" id="changer-mdp">Changer mon mot de passe</button>
     <p id="mdp-info" class="info" role="status"></p>
@@ -254,6 +294,105 @@
 
 <div id="impression"></div>
 
+<dialog id="ev-dialogue" aria-labelledby="ev-form-titre">
+  <form id="ev-form" novalidate>
+    <h2 id="ev-form-titre"></h2>
+    <fieldset>
+      <div class="large"><label for="ev-f-nom">Nom de l'événement *</label><input id="ev-f-nom" name="nom" maxlength="120" autocomplete="off" placeholder="Ex. Porchetta 2027"></div>
+      <div><label for="ev-f-type">Type</label><select id="ev-f-type" name="type"><option value="souper">Souper</option><option value="car">Voyage en car</option></select></div>
+      <div><label for="ev-f-date">Date *</label><input id="ev-f-date" name="date" type="date" min="2000-01-01"></div>
+      <div><label for="ev-f-heure">Heure</label><input id="ev-f-heure" name="heure" type="time"></div>
+      <div><label for="ev-f-lieu">Lieu ou lieu de départ</label><input id="ev-f-lieu" name="lieu" maxlength="200" autocomplete="off"></div>
+      <div><label for="ev-f-limite">S'inscrire avant le</label><input id="ev-f-limite" name="date_limite" type="date" min="2000-01-01"></div>
+      <div><label for="ev-f-places">Nombre de places (vide = sans limite)</label><input id="ev-f-places" name="places" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    </fieldset>
+    <h3>Tarifs</h3>
+    <p class="aide">Mettez 0 si c'est gratuit. Laissez le prix vide s'il n'est pas encore connu.</p>
+    <div id="ev-tarifs"></div>
+    <button type="button" id="ev-ajouter-tarif">+ Ajouter un tarif</button>
+    <div id="ev-bloc-menus">
+      <label for="ev-f-menus">Menus au choix (un par ligne, facultatif)</label>
+      <textarea id="ev-f-menus" name="menus" rows="3" maxlength="1000" placeholder="Porchetta&#10;Poulet"></textarea>
+    </div>
+    <label for="ev-f-infos">Informations pratiques</label>
+    <textarea id="ev-f-infos" name="infos" rows="3" maxlength="2000"></textarea>
+    <p id="ev-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="ev-enregistrer">Enregistrer</button>
+      <button type="button" id="ev-annuler">Annuler</button>
+      <button type="button" id="ev-supprimer" class="danger">Supprimer cet événement</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="aj-dialogue" class="moyen" aria-labelledby="aj-titre">
+  <form id="aj-form" novalidate>
+    <h2 id="aj-titre"></h2>
+    <label for="aj-recherche">Chercher un membre</label>
+    <input id="aj-recherche" type="search" autocomplete="off" placeholder="Nom ou prénom">
+    <div id="aj-resultats"></div>
+    <button type="button" id="aj-non-membre">+ Ajouter un non-membre</button>
+    <div id="aj-personnes"></div>
+    <label for="aj-nombre">Vient avec d'autres personnes : combien ?</label>
+    <div class="ligne-nombre">
+      <input id="aj-nombre" type="number" inputmode="numeric" min="1" max="20" value="1">
+      <button type="button" id="aj-accompagnants">+ Ajouter ces accompagnants</button>
+    </div>
+    <p class="aide">Une ligne, donc un repas ou une place, par personne. Leur nom est facultatif.</p>
+    <p id="aj-complet" class="erreur" role="status"></p>
+    <p id="aj-total" class="total" role="status"></p>
+    <fieldset>
+      <div><label for="aj-paye">Paiement</label><select id="aj-paye" name="paye"><option value="non">À payer</option><option value="oui">Payé</option></select></div>
+    </fieldset>
+    <fieldset id="aj-bloc-mode">
+      <div><label for="aj-mode">Mode de paiement</label><select id="aj-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
+      <div><label for="aj-date">Date du paiement</label><input id="aj-date" name="date_paiement" type="date" min="2000-01-01"></div>
+    </fieldset>
+    <label for="aj-remarque">Remarque</label>
+    <input id="aj-remarque" name="remarque" maxlength="500" autocomplete="off">
+    <p id="aj-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="aj-enregistrer">Enregistrer</button>
+      <button type="button" id="aj-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="in-dialogue" class="moyen" aria-labelledby="in-titre">
+  <form id="in-form" novalidate>
+    <h2 id="in-titre"></h2>
+    <p id="in-avec" class="aide"></p>
+    <fieldset>
+      <div><label for="in-nom">Nom</label><input id="in-nom" name="nom" maxlength="100" autocomplete="off"></div>
+      <div><label for="in-prenom">Prénom</label><input id="in-prenom" name="prenom" maxlength="100" autocomplete="off"></div>
+      <div><label for="in-tarif">Tarif</label><select id="in-tarif" name="tarif"></select></div>
+      <div><label for="in-montant">Montant (€)</label><input id="in-montant" name="montant" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Pas encore connu"></div>
+      <div id="in-bloc-menu"><label for="in-menu">Menu</label><select id="in-menu" name="menu"></select></div>
+      <div><label for="in-groupe">Groupe de cyclistes</label><select id="in-groupe" name="groupe"></select></div>
+      <div><label for="in-attente">Inscription</label><select id="in-attente" name="attente"><option value="non">Inscrit</option><option value="oui">Liste d'attente</option></select></div>
+    </fieldset>
+    <label for="in-vient-avec">Vient avec</label>
+    <select id="in-vient-avec" name="avec"></select>
+    <button type="button" id="in-accompagnants">+ Ajouter des accompagnants</button>
+    <fieldset id="in-bloc-paiement">
+      <div><label for="in-paye">Paiement</label><select id="in-paye" name="paye"><option value="non">À payer</option><option value="oui">Payé</option></select></div>
+      <div id="in-bloc-mode" class="large sous-grille">
+      <div><label for="in-mode">Mode de paiement</label><select id="in-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
+      <div><label for="in-date">Date du paiement</label><input id="in-date" name="date_paiement" type="date" min="2000-01-01"></div>
+      </div>
+      <div id="in-tous" class="case large"><input id="in-tous-case" name="tous" type="checkbox"><label for="in-tous-case" id="in-tous-texte"></label></div>
+    </fieldset>
+    <label for="in-remarque">Remarque</label>
+    <input id="in-remarque" name="remarque" maxlength="500" autocomplete="off">
+    <p id="in-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="in-enregistrer">Enregistrer</button>
+      <button type="button" id="in-annuler">Annuler</button>
+      <button type="button" id="in-supprimer" class="danger">Désinscrire</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -272,6 +411,7 @@
 <script src="bulletins.js"></script>
 <script src="presences.js"></script>
 <script src="membres.js"></script>
+<script src="evenements.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>
 </body>

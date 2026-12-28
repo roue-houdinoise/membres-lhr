@@ -25,7 +25,7 @@ async function afficher(session) {
   const compte = session?.user.id ?? null;
   affiche = compte;
   $("deconnexion").hidden = !session;
-  if (!session) { $("qui").textContent = ""; Membres.vider(); MotDePasse.vider(); montrer("connexion"); return; }
+  if (!session) { $("qui").textContent = ""; Membres.vider(); Evenements.vider(); MotDePasse.vider(); montrer("connexion"); return; }
 
   montrer("chargement");
   // La base ne renvoie des lignes qu'aux responsables autorisés
