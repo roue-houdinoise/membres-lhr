@@ -43,7 +43,7 @@ const Membres = (() => {
     Affiliations.vider(); Annees.vider();
     $("annee").replaceChildren();
     for (const id of ["recherche", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).value = "";
-    $("info").textContent = ""; $("historique").replaceChildren();
+    $("info").textContent = ""; $("export-info").textContent = ""; $("historique").replaceChildren();
     if ($("question").open) $("question").close();
     if ($("fiche").open) $("fiche").close();
     dessiner();
@@ -230,6 +230,13 @@ const Membres = (() => {
   $("ajouter").addEventListener("click", () => ouvrir(null));
   const informer = (texte) => { $("info").textContent = texte; charger(); };
   $("ouvrir-tarifs").addEventListener("click", () => Annees.ouvrirTarifs(annee(), informer));
+  $("exporter").addEventListener("click", async () => {
+    $("exporter").disabled = true;
+    $("export-info").textContent = "Préparation du fichier…";
+    const { error, nombre } = await Export.telecharger();
+    $("exporter").disabled = false;
+    $("export-info").textContent = error ? messageErreur(error) : `Fichier téléchargé : ${nombre} membres.`;
+  });
   $("renouveler").addEventListener("click", () => Annees.ouvrirRenouvellement(annee(), aRenouveler(), informer));
   for (const id of ["recherche", "annee", "filtre-etat", "filtre-type", "filtre-statut", "filtre-groupe", "filtre-carte"]) $(id).addEventListener("input", dessiner);
 

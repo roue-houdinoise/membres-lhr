@@ -9,14 +9,14 @@
 | 5. Construire | En cours, voir les phases | 26/12/2026 |
 | 6. Mettre en ligne | À faire | |
 
-Confirmé : le comité fait partie de l'assemblée générale. À confirmer : les 114 membres comptés payés en 2026.
+Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres sont comptés payés en 2026, sans montant ni date.
 Le prototype club-velo.zip n'est pas mis en ligne ; il servira de base à l'étape 5.
 
 ## Phases de l'étape 5
 1. Connexion sécurisée : validée et en ligne le 26/12/2026
 2. Fiches des membres : validées et en ligne le 26/12/2026. Fiches inventées à supprimer avant l'import
 3. Affiliations et cotisations par année : validées et en ligne le 26/12/2026
-4. Années à venir et carte de la fédération : validées et en ligne le 28/12/2026. Reste à supprimer la colonne membres.fbc, devenue inutile
-5. Import de départ et export Excel : plan à valider
+4. Années à venir et carte de la fédération : validées et en ligne le 28/12/2026.
+5. Import de départ : fait le 28/12/2026 (114 membres, directement dans Supabase). Export Excel : codé, à tester
 
 À faire avant l'ouverture aux autres responsables : rendre le site Netlify public (il est réservé au compte Netlify pendant les tests).
