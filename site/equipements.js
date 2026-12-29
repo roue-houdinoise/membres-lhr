@@ -6,14 +6,17 @@ const Equipements = (() => {
   const CHANGE = "Ces données ont été modifiées entre-temps. Fermez cette fenêtre, puis rouvrez-la pour voir la dernière version.";
   const ordre = new Intl.Collator("fr", { sensitivity: "base", numeric: true });
   const TAILLES = ["XS", "S", "M", "L", "XL", "XXL", "3XL"];
-  let articles = [], lots = [], commandes = [], lotOuvert = null, sousVue = "commandes", tour = 0;
+  const CLUB = "Stock du club", MANQUE = "Il n'y a plus assez de pièces en stock dans cette taille. Fermez cette fenêtre, puis regardez le stock.";
+  let articles = [], lots = [], commandes = [], mouvements = [], lotOuvert = null, sousVue = "commandes", tour = 0;
 
   // ---------- Calculs sur une ligne ----------
   const nom = (c) => [c.nom, c.prenom].filter(Boolean).join(" ");
   const total = (c) => Number(c.prix) * c.quantite;
   const reste = (c) => Math.round((total(c) - Number(c.montant_paye)) * 100) / 100;
   const lotDe = (c) => lots.find((l) => l.id === c.lot_id);
-  const enStock = (c) => c.recu - c.livre;                 // reçu, pas encore remis au membre
+  const aRemettre = (c) => c.pour_stock ? 0 : c.recu - c.livre;   // reçu, pas encore remis au membre
+  const aCommander = (c) => !c.lot_id && !c.du_stock;
+  const desMembres = () => commandes.filter((c) => !c.pour_stock);
   const attendu = (c) => c.quantite - c.recu;              // pas encore reçu du fournisseur
   const envoye = (c) => !!lotDe(c)?.date_commande;
   const somme = (l, f) => l.reduce((s, c) => s + f(c), 0);
@@ -26,9 +29,10 @@ const Equipements = (() => {
 
   function suivi(c) {
     const l = lotDe(c), q = c.quantite;
-    if (!l) return ["À commander au fournisseur", ""];
+    if (aCommander(c)) return ["À commander au fournisseur", ""];
+    if (c.pour_stock && c.recu) return [c.recu === q ? `Reçu le ${dateFr(c.date_reception)}, entré en stock` : `Reçu ${c.recu} sur ${q}, le reste est attendu`, c.recu === q ? "paye" : "apayer"];
     if (c.livre === q) return [`Distribué${c.date_livraison ? ` le ${dateFr(c.date_livraison)}` : ""}`, "paye"];
-    if (enStock(c) > 0) return [q === 1 ? "Reçu, à distribuer" : `Reçu ${c.recu} sur ${q}, ${enStock(c)} à distribuer`, "apayer"];
+    if (aRemettre(c) > 0) return [c.du_stock ? `Pris dans le stock, ${aRemettre(c)} à distribuer` : q === 1 ? "Reçu, à distribuer" : `Reçu ${c.recu} sur ${q}, ${aRemettre(c)} à distribuer`, "apayer"];
     if (c.recu) return [`Reçu et distribué ${c.livre} sur ${q}, le reste est attendu`, ""];
     return [l.date_commande ? `Commandé au fournisseur le ${dateFr(l.date_commande)}` : "Lot en préparation", ""];
   }
@@ -36,6 +40,26 @@ const Equipements = (() => {
     if (reste(c) <= 0) return ["Payé" + (c.date_paiement ? ` le ${dateFr(c.date_paiement)}` : ""), "paye"];
     return Number(c.montant_paye) > 0 ? [`Payé en partie : ${euros(c.montant_paye)}, reste ${euros(reste(c))}`, "apayer"] : [`À payer : ${euros(total(c))}`, "apayer"];
   }
+
+  // ---------- Stock ----------
+  // Une ligne par article et par taille ; même calcul que dans la base
+  function calculerStock(articles, commandes, mouvements) {
+    const m = new Map();
+    const ligneDe = (id, taille) => {
+      const k = `${id}|${simple(taille)}`;
+      if (!m.has(k)) m.set(k, { article: articles.find((a) => a.id === id), taille, dispo: 0, attendu: 0, reserve: 0 });
+      return m.get(k);
+    };
+    for (const x of mouvements) ligneDe(x.article_id, x.taille).dispo += x.nombre;
+    for (const c of commandes) {
+      if (c.pour_stock) { const l = ligneDe(c.article_id, c.taille); l.dispo += c.recu; l.attendu += attendu(c); }
+      if (c.du_stock) { const l = ligneDe(c.article_id, c.taille); l.dispo -= c.quantite; l.reserve += aRemettre(c); }
+    }
+    return [...m.values()].filter((x) => x.article).sort((a, b) => a.article.ordre - b.article.ordre || ordre.compare(a.article.nom, b.article.nom) || rangTaille(a.taille) - rangTaille(b.taille) || ordre.compare(a.taille, b.taille));
+  }
+  const stock = () => calculerStock(articles, commandes, mouvements);
+  const dispo = (id, taille) => stock().find((x) => x.article.id === id && simple(x.taille) === simple(taille))?.dispo ?? 0;
+  const articleDe = (c) => articles.find((a) => a.id === c.article_id) ?? articles.find((a) => a.nom === c.article);
 
   // ---------- Affichage ----------
   const bouton = (texte, action, classe) => { const b = element("button", texte, classe); b.type = "button"; b.addEventListener("click", action); return b; };
@@ -45,46 +69,46 @@ const Equipements = (() => {
   async function charger() {
     const ceTour = ++tour;
     if (!articles.length && !$("eq-info").textContent) $("eq-info").textContent = "Chargement des équipements…";
-    const [a, l, c] = await Promise.all([lireTout("articles"), lireTout("lots"), lireTout("commandes")]);
+    const [a, l, c, m] = await Promise.all([lireTout("articles"), lireTout("lots"), lireTout("commandes"), lireTout("stock_mouvements")]);
     if (ceTour !== tour) return false;
-    const erreur = a.error || l.error || c.error;
+    const erreur = a.error || l.error || c.error || m.error;
     if (erreur) { $("eq-info").textContent = messageErreur(erreur); return false; }
     if ($("eq-info").textContent.startsWith("Chargement")) $("eq-info").textContent = "";
-    articles = a.data.sort((x, y) => x.ordre - y.ordre || ordre.compare(x.nom, y.nom)); lots = l.data; commandes = c.data;
+    articles = a.data.sort((x, y) => x.ordre - y.ordre || ordre.compare(x.nom, y.nom)); lots = l.data; commandes = c.data; mouvements = m.data;
     if (lotOuvert) lotOuvert = lots.find((x) => x.id === lotOuvert.id) ?? null;
     const choisi = $("eq-f-lot").value;
-    $("eq-f-lot").replaceChildren(new Option("Tous", ""), new Option("Sans lot", "sans"), ...[...lots].sort((x, y) => y.id - x.id).map((x) => new Option(x.nom, x.id)));
+    $("eq-f-lot").replaceChildren(new Option("Tous", ""), new Option("Sans lot", "sans"), new Option(CLUB, "stock"), ...[...lots].sort((x, y) => y.id - x.id).map((x) => new Option(x.nom, x.id)));
     $("eq-f-lot").value = [...$("eq-f-lot").options].some((o) => o.value === choisi) ? choisi : "";
     dessiner();
     return true;
   }
 
   function dessiner() {
-    for (const v of ["commandes", "lots", "catalogue"]) {
+    for (const v of ["commandes", "lots", "stock", "catalogue"]) {
       $("eq-vue-" + v).hidden = v !== sousVue;
       $("eq-onglet-" + v).setAttribute("aria-pressed", String(v === sousVue));
     }
-    ({ commandes: dessinerCommandes, lots: dessinerLots, catalogue: dessinerCatalogue })[sousVue]();
+    ({ commandes: dessinerCommandes, lots: dessinerLots, stock: dessinerStock, catalogue: dessinerCatalogue })[sousVue]();
   }
 
   function ligneBouton(c, avecNom) {
     const [t1, k1] = suivi(c), [t2, k2] = paiement(c), l = lotDe(c), b = bouton("", () => ouvrirLigne(c));
     b.append(element("strong", avecNom ? nom(c) : libelle(c)), avecNom ? element("span", libelle(c)) : "",
-      element("span", `Commandé par le membre le ${dateFr(c.date_commande)} · ${l ? `lot : ${l.nom}` : "pas encore dans un lot"}`),
-      element("span", t1, "etat " + k1), element("span", t2, "etat " + k2), c.remarque ? element("span", c.remarque) : "");
+      element("span", `Commandé${c.pour_stock ? "" : " par le membre"} le ${dateFr(c.date_commande)} · ${l ? `lot : ${l.nom}` : c.du_stock ? "stock du club" : "pas encore dans un lot"}`),
+      element("span", t1, "etat " + k1), c.pour_stock ? "" : element("span", t2, "etat " + k2), c.remarque ? element("span", c.remarque) : "");
     return b;
   }
 
   function filtrees() {
     const mots = simple($("eq-recherche").value).split(" ").filter(Boolean), e = $("eq-f-etat").value, l = $("eq-f-lot").value;
-    return commandes.filter((c) => mots.every((m) => simple(`${nom(c)} ${c.article} ${c.taille}`).includes(m)) &&
-      (!l || (l === "sans" ? !c.lot_id : String(c.lot_id) === l)) &&
-      (!e || { commander: !c.lot_id, attendu: envoye(c) && attendu(c) > 0, distribuer: enStock(c) > 0, distribue: c.livre === c.quantite, apayer: reste(c) > 0 && !Number(c.montant_paye), partiel: reste(c) > 0 && Number(c.montant_paye) > 0, paye: reste(c) <= 0 }[e]));
+    return desMembres().filter((c) => mots.every((m) => simple(`${nom(c)} ${c.article} ${c.taille}`).includes(m)) &&
+      (!l || (l === "sans" ? aCommander(c) : l === "stock" ? c.du_stock : String(c.lot_id) === l)) &&
+      (!e || { commander: aCommander(c), attendu: envoye(c) && attendu(c) > 0, distribuer: aRemettre(c) > 0, distribue: c.livre === c.quantite, apayer: reste(c) > 0 && !Number(c.montant_paye), partiel: reste(c) > 0 && Number(c.montant_paye) > 0, paye: reste(c) <= 0 }[e]));
   }
 
   function dessinerCommandes() {
-    $("eq-compteurs").replaceChildren(compteur("À commander", somme(commandes.filter((c) => !c.lot_id), (c) => c.quantite)),
-      compteur("Attendus du fournisseur", somme(commandes.filter(envoye), attendu)), compteur("Reçus, à distribuer", somme(commandes, enStock)),
+    $("eq-compteurs").replaceChildren(compteur("À commander", somme(desMembres().filter(aCommander), (c) => c.quantite)),
+      compteur("Attendus du fournisseur", somme(desMembres().filter(envoye), attendu)), compteur("Reçus, à distribuer", somme(commandes, aRemettre)),
       compteur("Reste à payer", euros(somme(commandes, reste))));
     const vues = filtrees().sort(parMembre), groupes = new Map();
     for (const c of vues) { const k = c.membre_id ?? nom(c); groupes.set(k, [...(groupes.get(k) ?? []), c]); }
@@ -94,10 +118,10 @@ const Equipements = (() => {
       return li;
     }));
     $("eq-vide").hidden = vues.length > 0;
-    $("eq-vide").textContent = commandes.length ? "Aucune commande ne correspond à ces filtres." : "Aucune commande pour l'instant.";
-    $("eq-i-distribuer").disabled = !commandes.some((c) => enStock(c) > 0);
+    $("eq-vide").textContent = desMembres().length ? "Aucune commande ne correspond à ces filtres." : "Aucune commande pour l'instant.";
+    $("eq-i-distribuer").disabled = !commandes.some((c) => aRemettre(c) > 0);
     $("eq-i-payer").disabled = !commandes.some((c) => reste(c) > 0);
-    $("eq-i-commander").disabled = !commandes.some((c) => !c.lot_id);
+    $("eq-i-commander").disabled = !commandes.some(aCommander);
   }
 
   const duLot = (l) => commandes.filter((c) => c.lot_id === l.id);
@@ -122,8 +146,8 @@ const Equipements = (() => {
     $("eq-lots-tous").hidden = !!lotOuvert;
     $("eq-lot").hidden = !lotOuvert;
     if (!lotOuvert) {
-      const n = somme(commandes.filter((c) => !c.lot_id), (c) => c.quantite);
-      $("eq-attente").textContent = n ? `${n} article${s(n)} commandé${s(n)} par les membres attend${n > 1 ? "ent" : ""} d'être mis dans un lot.` : "Toutes les commandes des membres sont dans un lot.";
+      const n = somme(commandes.filter(aCommander), (c) => c.quantite);
+      $("eq-attente").textContent = n ? `${n} article${s(n)} attend${n > 1 ? "ent" : ""} d'être mis dans un lot.` : "Aucun article n'attend d'être commandé au fournisseur.";
       $("eq-lot-nouveau").disabled = !n;
       $("eq-lots").replaceChildren(...[...lots].sort((a, b) => b.id - a.id).map((l) => {
         const li = element("li"), [t, k] = etatLot(l), q = somme(duLot(l), (c) => c.quantite), b = bouton("", () => { lotOuvert = l; $("eq-info").textContent = ""; dessiner(); window.scrollTo(0, 0); });
@@ -136,7 +160,7 @@ const Equipements = (() => {
     const l = lotOuvert, g = duLot(l), [t] = etatLot(l), manque = somme(g, attendu);
     $("eq-lot-nom").textContent = l.nom;
     $("eq-lot-resume").textContent = [t, l.remarque].filter(Boolean).join("\n");
-    $("eq-lot-compteurs").replaceChildren(compteur("Articles", somme(g, (c) => c.quantite)), compteur("Reçus", somme(g, (c) => c.recu)), compteur("Manquants", manque), compteur("À distribuer", somme(g, enStock)));
+    $("eq-lot-compteurs").replaceChildren(compteur("Articles", somme(g, (c) => c.quantite)), compteur("Reçus", somme(g, (c) => c.recu)), compteur("Manquants", manque), compteur("À distribuer", somme(g, aRemettre)));
     $("eq-recevoir").disabled = !l.date_commande || !manque;
     $("eq-recevoir").textContent = l.date_commande ? "Noter une réception" : "Indiquez d'abord la date de commande";
     $("eq-l-manquants").disabled = !manque || !l.date_commande;
@@ -148,6 +172,23 @@ const Equipements = (() => {
       return li;
     }));
     $("eq-lot-lignes").replaceChildren(...[...g].sort(parMembre).map((c) => { const li = element("li"); li.append(ligneBouton(c, true)); return li; }));
+  }
+
+  function dessinerStock() {
+    const l = stock(), g = commandes.filter((c) => c.pour_stock && attendu(c) > 0).sort(parArticle);
+    $("eq-stock-compteurs").replaceChildren(compteur("En stock", somme(l, (x) => x.dispo)), compteur("Commandés pour le stock", somme(l, (x) => x.attendu)));
+    const vues = l.filter((x) => x.dispo || x.attendu || x.reserve || $("eq-stock-zero").checked);
+    $("eq-stock-liste").replaceChildren(...vues.map((x) => {
+      const li = element("li"), b = bouton("", () => ouvrirStock(x));
+      b.append(element("strong", `${x.article.nom}, taille ${x.taille}`), element("span", `En stock : ${x.dispo}`, "etat " + (x.dispo ? "paye" : "apayer")),
+        x.attendu ? element("span", `Commandé pour le stock, pas encore reçu : ${x.attendu}`) : "", x.reserve ? element("span", `Mis de côté pour des membres : ${x.reserve}`) : "");
+      li.append(b);
+      return li;
+    }));
+    $("eq-stock-vide").hidden = vues.length > 0;
+    $("eq-stock-attendus-titre").hidden = !g.length;
+    $("eq-stock-attendus").replaceChildren(...g.map((c) => { const li = element("li"); li.append(ligneBouton(c, false)); return li; }));
+    $("eq-i-stock").disabled = !l.length;
   }
 
   function dessinerCatalogue() {
@@ -201,8 +242,13 @@ const Equipements = (() => {
   let acheteur = null;
   const nc = fenetre("nc", enregistrerCommande);
 
-  function ouvrirCommande(m = null) {
+  // m : le membre, ou CLUB pour une commande au fournisseur destinée au stock
+  function ouvrirCommande(m = null, lot = null) {
+    const club = m === CLUB;
     nc.f.reset();
+    $("nc-titre").textContent = club ? "Commander pour le stock" : "Nouvelle commande";
+    $("nc-bloc-lot").hidden = !club; $("nc-bloc-paiement").hidden = club;
+    choixLot(nc.c.lot); nc.c.lot.value = lot?.id ?? "";
     $("nc-lignes").replaceChildren();
     nc.c.date.value = aujourdhui();
     choisirAcheteur(m);
@@ -211,8 +257,8 @@ const Equipements = (() => {
   }
   function choisirAcheteur(m) {
     acheteur = m;
-    $("nc-acheteur").textContent = m ? `${m.nom} ${m.prenom}` : "";
-    $("nc-choix").hidden = !!m; $("nc-changer").hidden = !m;
+    $("nc-acheteur").textContent = m === CLUB ? CLUB : m ? `${m.nom} ${m.prenom}` : "";
+    $("nc-choix").hidden = !!m; $("nc-changer").hidden = !m || m === CLUB;
     nc.c.recherche.value = ""; chercher();
   }
   function chercher() {
@@ -221,20 +267,29 @@ const Equipements = (() => {
     $("nc-resultats").replaceChildren(...t.slice(0, 8).map((m) => bouton(`${m.nom} ${m.prenom}`, () => choisirAcheteur(m))), mots.length && !t.length ? element("p", "Aucun membre à ce nom.", "aide") : "");
   }
   function ajouterArticle() {
-    const d = element("div", "", "personne"), a = element("select"), t = element("input"), q = element("input");
-    a.append(new Option("Article à choisir", ""), ...articles.filter((x) => x.actif).map((x) => new Option(`${x.nom} : ${euros(x.prix)}`, x.id)));
+    const d = element("div", "", "personne"), a = element("select"), t = element("input"), q = element("input"), o = element("select");
+    const presents = new Set(stock().filter((x) => x.dispo > 0).map((x) => x.article.id));
+    a.append(new Option("Article à choisir", ""), ...articles.filter((x) => x.actif || presents.has(x.id)).map((x) => new Option(acheteur === CLUB ? x.nom : `${x.nom} : ${euros(x.prix)}`, x.id)));
+    o.append(new Option("À choisir : stock ou fournisseur ?", ""), new Option("Prendre dans le stock du club", "stock"), new Option("Commander au fournisseur", "fournisseur"));
+    o.name = "origine"; o.hidden = true;
     t.setAttribute("list", "eq-tailles"); t.placeholder = "Taille"; t.maxLength = 20; t.autocomplete = "off";
     q.type = "number"; q.min = 1; q.max = 99; q.value = 1; q.inputMode = "numeric";
     a.name = "article"; t.name = "taille"; q.name = "quantite";
     const deux = element("div", "", "deux-boutons");
     deux.append(champEtiquete(t, "Taille"), champEtiquete(q, "Quantité"));
-    d.append(champEtiquete(a, "Article"), deux, bouton("Retirer", () => { d.remove(); calculer(); }, "discret"));
+    d.append(champEtiquete(a, "Article"), deux, element("p", "", "aide"), champEtiquete(o, "Provenance"), bouton("Retirer", () => { d.remove(); calculer(); }, "discret"));
     $("nc-lignes").append(d);
   }
-  const lignesSaisies = () => [...$("nc-lignes").children].map((d) => { const a = d.querySelector("select"), [t, q] = d.querySelectorAll("input"); return { a, t, q, article: articles.find((x) => String(x.id) === a.value) }; });
+  const lignesSaisies = () => [...$("nc-lignes").children].map((d) => { const [a, o] = d.querySelectorAll("select"), [t, q] = d.querySelectorAll("input"); return { a, o, t, q, info: d.querySelector("p"), article: articles.find((x) => String(x.id) === a.value) }; });
   function calculer() {
-    const l = lignesSaisies();
-    $("nc-total").textContent = l.length ? `Total : ${euros(somme(l, (x) => Number(x.article?.prix ?? 0) * (entier(x.q.value, 1, 99) || 0)))}` : "";
+    const l = lignesSaisies(), reserve = stock();
+    for (const x of l) {
+      const tailles = reserve.filter((y) => y.article === x.article && y.dispo > 0), n = tailles.find((y) => simple(y.taille) === simple(x.t.value))?.dispo ?? 0, q = entier(x.q.value, 1, 99);
+      x.info.textContent = !x.article ? "" : tailles.length ? `En stock : ${tailles.map((y) => `${y.taille} (${y.dispo})`).join(", ")}.${n && q > n ? " Pas assez pour cette quantité : faites deux lignes pour prendre une partie dans le stock." : ""}` : "Pas en stock.";
+      x.o.hidden = acheteur === CLUB || !(n >= q);
+      if (x.o.hidden) x.o.value = "";
+    }
+    $("nc-total").textContent = l.length && acheteur !== CLUB ? `Total : ${euros(somme(l, (x) => Number(x.article?.prix ?? 0) * (entier(x.q.value, 1, 99) || 0)))}` : "";
     $("nc-bloc-mode").hidden = nc.c.paye.value !== "oui";
   }
   async function enregistrerCommande(o) {
@@ -246,17 +301,27 @@ const Equipements = (() => {
       if (!x.article) return o.erreur(x.a, "Choisissez l'article.");
       if (!x.t.value.trim()) return o.erreur(x.t, "Indiquez la taille. Écrivez « Unique » s'il n'y en a pas.");
       if (Number.isNaN(entier(x.q.value, 1, 99))) return o.erreur(x.q, "La quantité n'est pas valide.");
+      if (!x.o.hidden && !x.o.value) return o.erreur(x.o, "Cet article est en stock : choisissez entre le stock et le fournisseur.");
     }
+    if (acheteur === CLUB) return commanderPourLeStock(o, date, l);
     const paye = o.c.paye.value === "oui";
     if (paye && !o.c.mode.value) return o.erreur(o.c.mode, "Indiquez si le paiement est en liquide ou par banque.");
     const m = acheteur, lignes = l.map((x) => ({
+      article_id: x.article.id, du_stock: x.o.value === "stock", recu: x.o.value === "stock" ? Number(x.q.value) : 0,
       membre_id: m.id, nom: m.nom, prenom: m.prenom, article: x.article.nom, prix: x.article.prix, taille: taillePropre(x.t.value), quantite: Number(x.q.value), date_commande: date,
       montant_paye: paye ? Number(x.article.prix) * Number(x.q.value) : 0, mode: paye ? o.c.mode.value : null, date_paiement: paye ? aujourdhui() : null, remarque: o.c.remarque.value.trim() || null,
     }));
-    if (await o.envoyer(() => db.from("commandes").insert(lignes).select("id"))) fini(`Commande de ${m.nom} ${m.prenom} enregistrée.`);
+    const pris = somme(lignes, (x) => x.recu);
+    if (await o.envoyer(() => db.from("commandes").insert(lignes).select("id"), { P0001: MANQUE })) fini(`Commande de ${m.nom} ${m.prenom} enregistrée.${pris ? ` ${pris} article${s(pris)} pris dans le stock, à distribuer.` : ""}`);
   }
+  async function commanderPourLeStock(o, date, l) {
+    const n = somme(l, (x) => Number(x.q.value));
+    const lignes = l.map((x) => ({ article_id: x.article.id, pour_stock: true, nom: CLUB, article: x.article.nom, prix: 0, taille: taillePropre(x.t.value), quantite: Number(x.q.value), date_commande: date, lot_id: o.c.lot.value ? Number(o.c.lot.value) : null, remarque: o.c.remarque.value.trim() || null }));
+    if (await o.envoyer(() => db.from("commandes").insert(lignes).select("id"))) fini(`${n} article${s(n)} noté${s(n)} pour le stock.${o.c.lot.value ? "" : " À mettre dans un lot."}`);
+  }
+  const choixLot = (champ) => champ.replaceChildren(new Option("Pas encore dans un lot", ""), ...[...lots].sort((a, b) => b.id - a.id).map((l) => new Option(l.nom + (l.date_commande ? ` (commandé le ${dateFr(l.date_commande)})` : " (en préparation)"), l.id)));
   // « xl » et « XL » sont la même taille
-  const taillePropre = (t) => TAILLES.find((x) => simple(x) === simple(t)) ?? t.trim();
+  const taillePropre = (t) => [...TAILLES, "Unique"].find((x) => simple(x) === simple(t)) ?? t.trim();
 
   // ---------- Un article commandé ----------
   let ligne = null;
@@ -267,54 +332,68 @@ const Equipements = (() => {
     li.f.reset();
     $("lc-titre").textContent = nom(c);
     $("lc-article").textContent = c.article;
-    li.c.lot.replaceChildren(new Option("Pas encore dans un lot", ""), ...[...lots].sort((a, b) => b.id - a.id).map((l) => new Option(l.nom + (l.date_commande ? ` (commandé le ${dateFr(l.date_commande)})` : " (en préparation)"), l.id)));
+    choixLot(li.c.lot);
+    li.c.origine.value = c.du_stock ? "stock" : "fournisseur";
+    // Un article déjà reçu du fournisseur ne vient plus du stock
+    $("lc-bloc-origine").hidden = c.pour_stock || (!c.du_stock && c.recu > 0);
+    for (const id of ["lc-bloc-prix", "lc-bloc-distribution", "lc-bloc-paiement"]) $(id).hidden = c.pour_stock;
+    $("lc-date-titre").textContent = c.pour_stock ? "Date de la demande" : "Commandé par le membre le";
     for (const k of ["taille", "quantite", "date_commande", "recu", "date_reception", "livre", "date_livraison", "mode", "date_paiement", "remarque"]) li.c[k].value = c[k] ?? "";
     li.c.prix.value = versTexte(c.prix); li.c.montant_paye.value = versTexte(c.montant_paye); li.c.lot.value = c.lot_id ?? "";
     montrerLigne();
     li.ouvrir();
   }
   function montrerLigne() {
+    const du = li.c.origine.value === "stock", a = articleDe(ligne);
+    $("lc-bloc-fournisseur").hidden = du;
+    $("lc-stock").textContent = a && !ligne.pour_stock ? `En stock dans cette taille : ${dispoPour(ligne, a)}${ligne.du_stock ? " (y compris cette commande)" : ""}.` : "";
+    if (ligne.pour_stock) { $("lc-total").textContent = ""; return; }
     const prix = montant(li.c.prix.value), q = entier(li.c.quantite.value, 1, 99), p = montant(li.c.montant_paye.value);
     $("lc-total").textContent = Number.isNaN(q) || !(prix >= 0) || prix === null ? "" : `Total : ${euros(prix * q)}` + (p >= 0 ? ` · reste à payer : ${euros(Math.max(0, prix * q - (p ?? 0)))}` : "");
   }
+  // Pièces disponibles pour cette ligne, en comptant celles qu'elle a déjà prises
+  const dispoPour = (c, a) => dispo(a.id, li.c.taille.value) + (c.du_stock && simple(c.taille) === simple(li.c.taille.value) ? c.quantite : 0);
   async function enregistrerLigne(o) {
-    const c = o.c, prix = montant(c.prix.value), paye = montant(c.montant_paye.value) ?? 0, q = entier(c.quantite.value, 1, 99);
-    const recu = entier(c.recu.value || "0", 0, 99), livre = entier(c.livre.value || "0", 0, 99), date = dateOk(o, c.date_commande, "de la commande");
+    const c = o.c, club = ligne.pour_stock, du = !club && c.origine.value === "stock", a = articleDe(ligne);
+    const prix = club ? 0 : montant(c.prix.value), paye = club ? 0 : montant(c.montant_paye.value) ?? 0, q = entier(c.quantite.value, 1, 99);
+    const recu = du ? q : entier(c.recu.value || "0", 0, 99), livre = club ? 0 : entier(c.livre.value || "0", 0, 99), date = dateOk(o, c.date_commande, "de la commande");
     if (!date) return;
     if (!c.taille.value.trim()) return o.erreur(c.taille, "Indiquez la taille.");
     if (Number.isNaN(q)) return o.erreur(c.quantite, "La quantité n'est pas valide.");
     if (prix === null || Number.isNaN(prix)) return o.erreur(c.prix, "Le prix n'est pas valide. Exemple : 55 ou 55,50.");
     if (Number.isNaN(recu) || recu > q) return o.erreur(c.recu, `Le nombre reçu doit être entre 0 et ${q}.`);
-    if (recu && !lots.find((l) => String(l.id) === c.lot.value)?.date_commande) return o.erreur(c.lot, "Un article reçu doit appartenir à un lot commandé au fournisseur.");
+    if (du && !(a && dispoPour(ligne, a) >= q)) return o.erreur(c.quantite, "Il n'y a pas assez de pièces en stock dans cette taille.");
+    if (recu && !du && !lots.find((l) => String(l.id) === c.lot.value)?.date_commande) return o.erreur(c.lot, "Un article reçu doit appartenir à un lot commandé au fournisseur.");
     if (Number.isNaN(livre) || livre > recu) return o.erreur(c.livre, "On ne peut pas distribuer plus que ce qui est reçu.");
     if (Number.isNaN(paye)) return o.erreur(c.montant_paye, "Le montant payé n'est pas valide. Exemple : 20 ou 20,50.");
     if (paye > prix * q) return o.erreur(c.montant_paye, `Le montant payé dépasse le total (${euros(prix * q)}).`);
     if (paye && !c.mode.value) return o.erreur(c.mode, "Indiquez si le paiement est en liquide ou par banque.");
-    for (const [k, oui, quoi] of [["date_reception", recu, "de réception"], ["date_livraison", livre, "de distribution"], ["date_paiement", paye, "de paiement"]])
+    for (const [k, oui, quoi] of [["date_reception", !du && recu, "de réception"], ["date_livraison", livre, "de distribution"], ["date_paiement", paye, "de paiement"]])
       if (oui && !dateOk(o, c[k], quoi)) return;
     const x = ligne, v = {
-      taille: taillePropre(c.taille.value), quantite: q, prix, date_commande: date, lot_id: c.lot.value ? Number(c.lot.value) : null, recu, date_reception: recu ? c.date_reception.value : null,
+      article_id: a?.id ?? null, du_stock: du,
+      taille: taillePropre(c.taille.value), quantite: q, prix, date_commande: date, lot_id: c.lot.value && !du ? Number(c.lot.value) : null, recu, date_reception: recu && !du ? c.date_reception.value : null,
       livre, date_livraison: livre ? c.date_livraison.value : null, montant_paye: paye, mode: paye ? c.mode.value : null, date_paiement: paye ? c.date_paiement.value : null, remarque: c.remarque.value.trim() || null,
     };
-    if (await o.envoyer(() => db.from("commandes").update(v).eq("id", x.id).eq("modifie_le", x.modifie_le).select("id"))) fini(`${nom(x)} : enregistré.`);
+    if (await o.envoyer(() => db.from("commandes").update(v).eq("id", x.id).eq("modifie_le", x.modifie_le).select("id"), { P0001: MANQUE })) fini(`${nom(x)} : enregistré.`);
   }
   async function supprimerLigne() {
     const c = ligne, deja = Number(c.montant_paye) > 0;
-    if (!(await demander("Supprimer cet article ?", `${libelle(c)}, commandé par ${nom(c)}, sera effacé définitivement${deja ? `, avec le paiement de ${euros(c.montant_paye)}. Pensez à rembourser le membre si nécessaire` : ""}.`, "Supprimer", "Garder", true))) return;
-    if (await li.envoyer(() => db.from("commandes").delete().eq("id", c.id))) fini("Article supprimé.");
+    if (!(await demander("Supprimer cet article ?", `${libelle(c)}, commandé ${c.pour_stock ? "pour le stock" : `par ${nom(c)}`}, sera effacé définitivement${deja ? `, avec le paiement de ${euros(c.montant_paye)}. Pensez à rembourser le membre si nécessaire` : ""}.${c.du_stock ? " Les pièces reviennent dans le stock." : c.pour_stock && c.recu ? " Les pièces reçues sortent du stock." : c.recu ? " Si le club garde les pièces déjà reçues, ajoutez-les ensuite au stock." : ""}`, "Supprimer", "Garder", true))) return;
+    if (await li.envoyer(() => db.from("commandes").delete().eq("id", c.id), { P0001: "Des pièces de cette commande ont déjà été données à des membres : elle ne peut plus être supprimée." })) fini("Article supprimé.");
   }
 
   // ---------- Tous les articles d'un membre ----------
   let client = null;
   const mb = fenetre("mb", () => {});
-  const duMembre = (c) => commandes.filter((x) => c.membre_id ? x.membre_id === c.membre_id : !x.membre_id && nom(x) === nom(c)).sort(parMembre);
+  const duMembre = (c) => desMembres().filter((x) => c.membre_id ? x.membre_id === c.membre_id : !x.membre_id && nom(x) === nom(c)).sort(parMembre);
 
   function ouvrirMembre(c) {
     client = c;
     mb.f.reset();
     $("mb-titre").textContent = nom(c);
     const l = duMembre(c);
-    $("mb-resume").textContent = `${somme(l, enStock)} à distribuer · reste à payer : ${euros(somme(l, reste))}`;
+    $("mb-resume").textContent = `${somme(l, aRemettre)} à distribuer · reste à payer : ${euros(somme(l, reste))}`;
     $("mb-lignes").replaceChildren(...l.map((x) => {
       const i = element("li"), lab = element("label"), k = element("input"), t = element("span");
       k.type = "checkbox"; k.value = x.id; k.name = "id";
@@ -328,7 +407,7 @@ const Equipements = (() => {
   }
   const coches = () => duMembre(client).filter((x) => $("mb-lignes").querySelector(`input[value="${x.id}"]`)?.checked);
   async function remettre() {
-    const l = coches().filter((x) => enStock(x) > 0), c = client;
+    const l = coches().filter((x) => aRemettre(x) > 0), c = client;
     if (!l.length) return mb.erreur(null, "Cochez au moins un article reçu et pas encore distribué.");
     const date = dateOk(mb, mb.c.date, "de distribution");
     if (!date) return;
@@ -355,7 +434,7 @@ const Equipements = (() => {
     lo.c.nom.value = l?.nom ?? `Lot ${new Intl.DateTimeFormat("fr-BE", { month: "long", year: "numeric" }).format(new Date())}`;
     lo.c.date.value = l ? l.date_commande ?? "" : aujourdhui();
     lo.c.remarque.value = l?.remarque ?? "";
-    const libres = commandes.filter((c) => !c.lot_id).sort(parMembre);
+    const libres = commandes.filter(aCommander).sort(parMembre);
     $("lo-choix").hidden = !libres.length;
     $("lo-choix-titre").textContent = l ? "Ajouter à ce lot" : "Articles à mettre dans ce lot";
     $("lo-lignes").replaceChildren(...libres.map((c) => {
@@ -393,7 +472,7 @@ const Equipements = (() => {
   async function supprimerLot() {
     const l = lotModifie;
     if (duLot(l).some((c) => c.recu)) return lo.erreur(null, "Des articles de ce lot sont déjà reçus : il ne peut plus être supprimé.");
-    if (!(await demander(`Supprimer « ${l.nom} » ?`, "Les commandes des membres sont conservées : elles redeviennent « à commander au fournisseur ».", "Supprimer le lot", "Garder", true))) return;
+    if (!(await demander(`Supprimer « ${l.nom} » ?`, "Les commandes sont conservées : elles redeviennent « à commander au fournisseur ».", "Supprimer le lot", "Garder", true))) return;
     if (await lo.envoyer(() => db.from("lots").delete().eq("id", l.id))) { lotOuvert = null; fini(`« ${l.nom} » est supprimé.`); }
   }
 
@@ -426,7 +505,50 @@ const Equipements = (() => {
     if (!l.length) return o.erreur(saisis()[0], "Indiquez le nombre d'articles reçus.");
     const n = l.reduce((x, y) => x + y.nombre, 0);
     if (await o.envoyer(() => db.rpc("recevoir_articles", { p_lignes: l, p_date: date }), { 23514: "Un autre responsable vient de noter une réception. Fermez cette fenêtre, puis rouvrez-la." }))
-      fini(`${n} article${s(n)} reçu${s(n)}. ${n > 1 ? "Ils sont" : "Il est"} maintenant à distribuer.`);
+      {
+      const club = somme(l.filter((x) => commandes.find((c) => c.id === x.id)?.pour_stock), (x) => x.nombre), m = n - club;
+      fini([`${n} article${s(n)} reçu${s(n)}.`, m ? `${m} à distribuer aux membres.` : "", club ? `${club} entré${s(club)} en stock.` : ""].filter(Boolean).join(" "));
+    }
+  }
+
+  // ---------- Compter ou corriger le stock ----------
+  const st = fenetre("st", enregistrerStock);
+  function ouvrirStock(x = null) {
+    st.f.reset();
+    $("st-titre").textContent = x ? `${x.article.nom}, taille ${x.taille}` : "Ajouter ou compter un article";
+    $("st-choix").hidden = !!x;
+    st.c.article.replaceChildren(new Option("Article à choisir", ""), ...articles.map((a) => new Option(a.nom, a.id)));
+    st.c.article.value = x?.article.id ?? ""; st.c.taille.value = x?.taille ?? "";
+    st.c.date.value = aujourdhui();
+    montrerStock();
+    st.ouvrir();
+  }
+  function montrerStock() {
+    const id = Number(st.c.article.value), t = st.c.taille.value.trim(), x = stock().find((y) => y.article.id === id && simple(y.taille) === simple(t));
+    $("st-actuel").textContent = id && t ? `Actuellement en stock : ${x?.dispo ?? 0}` : "";
+    $("st-reserve").textContent = x?.reserve ? `Ne comptez pas ${x.reserve > 1 ? `les ${x.reserve} pièces déjà mises` : "la pièce déjà mise"} de côté pour des membres.` : "";
+    const meme = (y) => y.article_id === id && simple(y.taille) === simple(t), h = !id || !t ? [] : [
+      ...mouvements.filter(meme).map((m) => [m.date_mouvement, m.nombre, m.motif]),
+      ...commandes.filter((c) => c.pour_stock && c.recu && meme(c)).map((c) => [c.date_reception, c.recu, `Reçu, ${lotDe(c)?.nom ?? "lot"}`]),
+      ...commandes.filter((c) => c.du_stock && meme(c)).map((c) => [c.date_commande, -c.quantite, `Pour ${nom(c)}`])].sort((a, b) => b[0].localeCompare(a[0]));
+    $("st-historique-titre").hidden = !h.length;
+    $("st-historique").replaceChildren(...h.map(([d, n, m]) => element("li", `${dateFr(d)} : ${n > 0 ? "+" : "−"}${Math.abs(n)} · ${m}`)));
+  }
+  async function enregistrerStock(o) {
+    const c = o.c, a = articles.find((x) => String(x.id) === c.article.value), n = entier(c.nombre.value, 0, 999);
+    if (!a) return o.erreur(c.article, "Choisissez l'article.");
+    if (!c.taille.value.trim()) return o.erreur(c.taille, "Indiquez la taille. Écrivez « Unique » s'il n'y en a pas.");
+    if (Number.isNaN(n)) return o.erreur(c.nombre, "Indiquez le nombre de pièces en stock (0 s'il n'y en a plus).");
+    if (!c.motif.value) return o.erreur(c.motif, "Choisissez la raison.");
+    const date = dateOk(o, c.date, "du comptage"), t = taillePropre(c.taille.value), note = c.remarque.value.trim();
+    if (!date) return;
+    const r = await o.envoyer(() => db.rpc("compter_stock", { p_article: a.id, p_taille: t, p_compte: n, p_date: date, p_motif: c.motif.value + (note ? ` : ${note}` : "") }));
+    if (r) fini(`${a.nom}, taille ${t} : ${n} en stock${r.data ? "" : ", rien à corriger"}.`);
+  }
+  function listeStock() {
+    const l = stock().filter((x) => x.dispo || x.attendu);
+    imprimerListe("Stock d'équipements", situation(), Listes.tableau([["Article", 46], ["Taille", 12, C], ["En stock", 13, C], ["Commandé", 14, C], ["Compté", 15]],
+      [...l.map((x) => ({ cellules: [x.article.nom, x.taille, x.dispo, x.attendu || "", ""] })), gras("Total", "", somme(l, (x) => x.dispo), somme(l, (x) => x.attendu), "")]));
   }
 
   // ---------- Catalogue ----------
@@ -462,7 +584,7 @@ const Equipements = (() => {
 
   function listeDistribuer(liste, sousTitre) {
     imprimerListe("Reçu, à distribuer aux membres", sousTitre, Listes.tableau([["Membre", 22], ["Téléphone", 13], ["Article", 25], ["Taille", 8, C], ["Nb", 6, C], ["Reste à payer", 13, D], ["Signature", 13]],
-      [...rangees(liste, (c, p) => [p ? nom(c) : "", p ? telephone(c) : "", c.article, c.taille, enStock(c), reste(c) > 0 ? euros(reste(c)) : "payé", ""]), gras("Total", "", "", "", somme(liste, enStock), euros(somme(liste, reste)), "")]));
+      [...rangees(liste, (c, p) => [p ? nom(c) : "", p ? telephone(c) : "", c.article, c.taille, aRemettre(c), reste(c) > 0 ? euros(reste(c)) : "payé", ""]), gras("Total", "", "", "", somme(liste, aRemettre), euros(somme(liste, reste)), "")]));
   }
   function listePayer() {
     const l = commandes.filter((c) => reste(c) > 0);
@@ -471,8 +593,8 @@ const Equipements = (() => {
         gras("Total", "", "", "", euros(somme(l, total)), euros(somme(l, (c) => Number(c.montant_paye))), euros(somme(l, reste)))]));
   }
   function listeCommander() {
-    const l = commandes.filter((c) => !c.lot_id);
-    imprimerListe("Commandes des membres à envoyer au fournisseur", situation(), recapitulatif(l), element("h2", "Par membre"),
+    const l = commandes.filter(aCommander);
+    imprimerListe("Commandes à envoyer au fournisseur", situation(), recapitulatif(l), element("h2", "Par membre"),
       Listes.tableau([["Membre", 30], ["Date", 14], ["Article", 38], ["Taille", 10, C], ["Nb", 8, C]], rangees(l, (c, p) => [p ? nom(c) : "", dateFr(c.date_commande), c.article, c.taille, c.quantite])));
   }
   const recapitulatif = (l) => Listes.tableau([["Article", 60], ["Taille", 20, C], ["Quantité", 20, C]], [...recapituler(l).map((x) => ({ cellules: [x.article, x.taille, x.quantite] })), gras("Total", "", somme(l, (c) => c.quantite))]);
@@ -481,7 +603,7 @@ const Equipements = (() => {
   function listeLotMembres() {
     const l = duLot(lotOuvert);
     imprimerListe("Contenu du lot par membre", `${dateLot(lotOuvert)} · ${situation()}`, Listes.tableau([["Membre", 22], ["Date", 12], ["Article", 25], ["Taille", 8, C], ["Nb", 6, C], ["Reçu", 7, C], ["Remis", 8, C], ["Reste à payer", 12, D]],
-      [...rangees(l, (c, p) => [p ? nom(c) : "", dateFr(c.date_commande), c.article, c.taille, c.quantite, c.recu, c.livre, reste(c) > 0 ? euros(reste(c)) : "payé"]),
+      [...rangees(l, (c, p) => [p ? nom(c) : "", dateFr(c.date_commande), c.article, c.taille, c.quantite, c.recu, c.pour_stock ? "" : c.livre, c.pour_stock ? "" : reste(c) > 0 ? euros(reste(c)) : "payé"]),
         gras("Total", "", "", "", somme(l, (c) => c.quantite), somme(l, (c) => c.recu), somme(l, (c) => c.livre), euros(somme(l, reste)))]));
   }
   function listeManquants() {
@@ -502,12 +624,13 @@ const Equipements = (() => {
   }
 
   // ---------- Boutons ----------
-  for (const v of ["commandes", "lots", "catalogue"]) $("eq-onglet-" + v).addEventListener("click", () => { sousVue = v; lotOuvert = null; $("eq-info").textContent = ""; dessiner(); });
+  for (const v of ["commandes", "lots", "stock", "catalogue"]) $("eq-onglet-" + v).addEventListener("click", () => { sousVue = v; lotOuvert = null; $("eq-info").textContent = ""; dessiner(); });
   for (const id of ["eq-recherche", "eq-f-etat", "eq-f-lot"]) $(id).addEventListener("input", dessinerCommandes);
   const clics = {
     "eq-nouvelle": () => ouvrirCommande(), "eq-lot-nouveau": () => ouvrirLot(null), "eq-lot-retour": () => { lotOuvert = null; $("eq-info").textContent = ""; dessiner(); },
     "eq-lot-modifier": () => ouvrirLot(lotOuvert), "eq-recevoir": ouvrirReception, "eq-article-nouveau": () => ouvrirArticle(null),
-    "eq-i-distribuer": () => listeDistribuer(commandes.filter((c) => enStock(c) > 0), situation()), "eq-i-payer": listePayer, "eq-i-commander": listeCommander, "eq-i-bon": bonVide,
+    "eq-i-distribuer": () => listeDistribuer(commandes.filter((c) => aRemettre(c) > 0), situation()), "eq-i-payer": listePayer, "eq-i-commander": listeCommander, "eq-i-bon": bonVide, "eq-i-stock": listeStock,
+    "eq-stock-ajouter": () => ouvrirStock(), "eq-stock-commander": () => ouvrirCommande(CLUB), "eq-lot-stock": () => ouvrirCommande(CLUB, lotOuvert),
     "eq-l-fournisseur": listeFournisseur, "eq-l-membres": listeLotMembres, "eq-l-manquants": listeManquants,
     "nc-changer": () => choisirAcheteur(null), "nc-ajouter": () => { ajouterArticle(); calculer(); }, "lc-supprimer": supprimerLigne, "lo-supprimer": supprimerLot,
     "mb-remettre": remettre, "mb-payer": solder, "mb-nouvelle": () => { const m = Membres.liste().find((x) => x.id === client.membre_id); mb.fermer(); ouvrirCommande(m); },
@@ -517,6 +640,8 @@ const Equipements = (() => {
   for (const [id, f] of Object.entries(clics)) $(id).addEventListener("click", f);
   nc.c.recherche.addEventListener("input", chercher);
   nc.c.recherche.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("nc-resultats").querySelector("button")?.click(); } });
+  $("eq-stock-zero").addEventListener("change", dessinerStock);
+  st.f.addEventListener("input", montrerStock);
   nc.f.addEventListener("input", calculer);
   rc.f.addEventListener("input", compterReception);
   // La date du jour est proposée dès qu'un nombre ou un montant est rempli
@@ -525,15 +650,15 @@ const Equipements = (() => {
   for (const [k, d] of [["recu", "date_reception"], ["livre", "date_livraison"], ["montant_paye", "date_paiement"]]) li.c[k].addEventListener("change", () => dateParDefaut(k, d));
 
   return {
-    charger,
+    charger, calculerStock,
     // Depuis la fiche d'un membre
     pourMembre: (m) => { sousVue = "commandes"; lotOuvert = null; $("eq-recherche").value = `${m.nom} ${m.prenom}`; $("eq-f-etat").value = $("eq-f-lot").value = ""; },
     vider: () => {
       tour++;
-      articles = []; lots = []; commandes = []; lotOuvert = null; sousVue = "commandes"; acheteur = ligne = client = lotModifie = articleOuvert = null;
+      articles = []; lots = []; commandes = []; mouvements = []; lotOuvert = null; sousVue = "commandes"; acheteur = ligne = client = lotModifie = articleOuvert = null;
       for (const o of Object.values(fenetres)) { o.f.reset(); if (o.ouverte()) o.fermer(); }
-      for (const id of ["nc-lignes", "nc-resultats", "mb-lignes", "lo-lignes", "rc-lignes", "eq-lots", "eq-lot-articles", "eq-lot-lignes", "eq-articles"]) $(id).replaceChildren();
-      for (const id of ["eq-info", "nc-acheteur", "lc-titre", "lc-article", "mb-titre", "mb-resume", "eq-lot-nom", "eq-lot-resume"]) $(id).textContent = "";
+      for (const id of ["nc-lignes", "nc-resultats", "mb-lignes", "lo-lignes", "rc-lignes", "st-historique", "eq-stock-liste", "eq-stock-attendus", "eq-lots", "eq-lot-articles", "eq-lot-lignes", "eq-articles"]) $(id).replaceChildren();
+      for (const id of ["eq-info", "st-titre", "st-actuel", "st-reserve", "nc-acheteur", "lc-titre", "lc-article", "mb-titre", "mb-resume", "eq-lot-nom", "eq-lot-resume"]) $(id).textContent = "";
       for (const id of ["eq-recherche", "eq-f-etat"]) $(id).value = "";
       dessiner();
     },

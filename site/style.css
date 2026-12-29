@@ -196,7 +196,10 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 
 /* Équipements */
 .onglets.sous [aria-pressed="true"] { background: #fff; color: var(--vert); border-width: 2px; }
+.onglets.sous { grid-template-columns: repeat(4, auto); }
+.onglets.sous button { font-size: .95rem; }
 .espace { margin: .6rem 0; }
+#vue-equipements [hidden], dialog [hidden] { display: none; }
 .bas-case { align-self: end; margin-top: .6rem; }
 .large-cartes { grid-template-columns: 1fr; }
 .groupe-membre { padding: .6rem; background: #fff; border-radius: 10px; }
