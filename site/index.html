@@ -519,8 +519,11 @@
 <dialog id="lc-dialogue" class="moyen" aria-labelledby="lc-titre">
   <form id="lc-form" novalidate>
     <h2 id="lc-titre"></h2>
-    <p id="lc-article"></p>
+    <p id="lc-raison" class="aide"></p>
+    <button type="button" id="lc-echanger" class="espace">Échanger la taille</button>
+    <button type="button" id="lc-corriger" class="discret">Corriger quand même</button>
     <fieldset>
+      <div class="large"><label for="lc-article">Article</label><select id="lc-article" name="article"></select></div>
       <div><label for="lc-taille">Taille</label><input id="lc-taille" name="taille" list="eq-tailles" maxlength="20" autocomplete="off"></div>
       <div><label for="lc-quantite">Quantité</label><input id="lc-quantite" name="quantite" type="number" inputmode="numeric" min="1" max="99"></div>
       <div id="lc-bloc-prix"><label for="lc-prix">Prix unitaire (€)</label><input id="lc-prix" name="prix" inputmode="decimal" autocomplete="off" maxlength="12"></div>
@@ -547,6 +550,26 @@
       <button class="principal" id="lc-enregistrer">Enregistrer</button>
       <button type="button" id="lc-annuler">Annuler</button>
       <button type="button" id="lc-supprimer" class="danger">Supprimer cet article</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ec-dialogue" class="moyen" aria-labelledby="ec-titre">
+  <form id="ec-form" novalidate>
+    <h2 id="ec-titre">Échanger la taille</h2>
+    <p id="ec-texte"></p>
+    <div id="ec-bloc-nombre"><label for="ec-nombre">Nombre de pièces rendues</label><input id="ec-nombre" name="nombre" type="number" inputmode="numeric" min="1"></div>
+    <label for="ec-taille">Nouvelle taille</label>
+    <input id="ec-taille" name="taille" list="eq-tailles" maxlength="20" autocomplete="off">
+    <p id="ec-stock" class="aide"></p>
+    <p id="ec-attente" role="status"></p>
+    <div id="ec-bloc-origine"><label for="ec-suite">Nouvelle pièce</label><select id="ec-suite" name="suite"><option value="remis">Du stock, déjà donnée</option><option value="stock">Du stock, à donner plus tard</option><option value="commander">À commander au fournisseur</option></select></div>
+    <label for="ec-date">Date de l'échange</label>
+    <input id="ec-date" name="date" type="date" min="2000-01-01">
+    <p id="ec-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="ec-enregistrer">Enregistrer l'échange</button>
+      <button type="button" id="ec-annuler">Annuler</button>
     </div>
   </form>
 </dialog>

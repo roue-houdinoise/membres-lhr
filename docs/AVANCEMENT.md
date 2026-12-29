@@ -28,3 +28,4 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Choix du papier A4 ou A3 et limite stricte du nombre de places : validés et en ligne le 28/12/2026
 - Équipements (commandes, lots, réceptions partielles, distribution, paiements par article, listes) : validés et en ligne le 29/12/2026
 - Stock d'équipements : en test depuis le 29/12/2026. Protections de la base vérifiées. 13 pièces « Essai » (taille L) à retirer avant l'usage réel
+- Blocage des commandes après l'envoi du lot et échange de taille : ajoutés au test du stock le 29/12/2026
