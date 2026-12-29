@@ -20,6 +20,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 7. **Liste de présence** à signer (A4 ou A3), d'après le modèle du club : seulement les cyclistes en règle de cotisation pour l'année choisie.
 8. **Événements** (soupers, voyages en car) : nom, date, places, tarifs et menus libres ; une inscription par personne, membre ou non, avec paiement (liquide ou banque), liste d'attente et totaux. Jamais plus d'inscrits que de places. Puis impressions et export.
 9. **Équipements** : catalogue et prix modifiables ; commandes par membre (date, article, taille, quantité) ; lots envoyés au fournisseur unique ; réception complète ou partielle ; distribution au membre ; paiement par article, complet ou partiel. Listes A4 ou A3 : commande au fournisseur, contenu du lot, pas encore reçu, reçu à distribuer, à payer, bon de commande vide.
+10. **Stock d'équipements** : nombre disponible par article et par taille, inventaire et corrections datées avec leur raison, commandes au fournisseur pour le stock, commande d'un membre servie depuis le stock, liste A4 ou A3 et export. Le stock ne descend jamais sous zéro. Une commande envoyée au fournisseur est bloquée (correction possible avec avertissement) ; une taille qui ne convient pas se règle par un échange, sans modifier la commande. Sans valeur du stock, prix d'achat ni alerte.
 
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
@@ -48,7 +49,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 - Envoi d'e-mails de rappel
 - Accès des membres à leur propre fiche
 - Paiement en ligne
-- Stock d'équipements
+- Valeur du stock, prix d'achat et alertes de stock bas
 
 ## V2
 À choisir après quelques semaines d'utilisation. Candidats : liste de signatures pour l'assemblée générale, présences aux sorties.
