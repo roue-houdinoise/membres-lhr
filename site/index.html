@@ -36,6 +36,7 @@
     <nav class="onglets" aria-label="Rubriques">
       <button type="button" id="onglet-membres" aria-pressed="true">Membres</button>
       <button type="button" id="onglet-evenements" aria-pressed="false">Événements</button>
+      <button type="button" id="onglet-equipements" aria-pressed="false">Équipements</button>
     </nav>
     <div id="vue-membres">
     <div class="barre">
@@ -72,7 +73,7 @@
     <ul id="liste" class="cartes"></ul>
     <p id="vide" class="aide" hidden></p>
     <button type="button" id="exporter">Exporter vers Excel</button>
-    <p class="aide">Tous les membres, leurs affiliations et les événements, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
+    <p class="aide">Tous les membres, leurs affiliations, les événements et les équipements, pour vos sauvegardes. Ce fichier contient des données personnelles : gardez-le en lieu sûr.</p>
     <p id="export-info" class="info" role="status"></p>
     </div>
 
@@ -119,6 +120,67 @@
         </div>
         <ul id="ev-liste" class="cartes"></ul>
         <p id="ev-liste-vide" class="aide"></p>
+      </div>
+    </div>
+
+    <div id="vue-equipements" hidden>
+      <p id="eq-info" class="info" role="status"></p>
+      <nav class="onglets sous" aria-label="Équipements">
+        <button type="button" id="eq-onglet-commandes" aria-pressed="true">Commandes</button>
+        <button type="button" id="eq-onglet-lots" aria-pressed="false">Lots</button>
+        <button type="button" id="eq-onglet-catalogue" aria-pressed="false">Catalogue</button>
+      </nav>
+      <div id="eq-vue-commandes">
+        <div class="barre"><h2>Équipements</h2><button type="button" class="principal" id="eq-nouvelle">+ Commande</button></div>
+        <dl id="eq-compteurs" class="compteurs deux"></dl>
+        <div class="ligne-annee">
+          <h3>Imprimer</h3>
+          <label for="eq-papier">Papier</label>
+          <select id="eq-papier"><option value="a4">A4</option><option value="a3">A3</option></select>
+        </div>
+        <div class="deux-boutons">
+          <button type="button" id="eq-i-distribuer">Reçu, à distribuer</button>
+          <button type="button" id="eq-i-payer">À payer</button>
+          <button type="button" id="eq-i-commander">À commander au fournisseur</button>
+          <button type="button" id="eq-i-bon">Bon de commande vide</button>
+        </div>
+        <label for="eq-recherche">Rechercher</label>
+        <input id="eq-recherche" type="search" autocomplete="off" placeholder="Membre, article ou taille">
+        <div class="filtres">
+          <div><label for="eq-f-etat">État</label><select id="eq-f-etat"><option value="">Tous</option><option value="commander">À commander au fournisseur</option><option value="attendu">Attendu du fournisseur</option><option value="distribuer">Reçu, à distribuer</option><option value="distribue">Distribué</option><option value="apayer">Rien payé</option><option value="partiel">Payé en partie</option><option value="paye">Payé</option></select></div>
+          <div><label for="eq-f-lot">Lot</label><select id="eq-f-lot"></select></div>
+        </div>
+        <ul id="eq-liste" class="cartes large-cartes"></ul>
+        <p id="eq-vide" class="aide"></p>
+      </div>
+      <div id="eq-vue-lots" hidden>
+        <div id="eq-lots-tous">
+          <div class="barre"><h2>Lots</h2><button type="button" class="principal" id="eq-lot-nouveau">+ Nouveau lot</button></div>
+          <p id="eq-attente" class="aide"></p>
+          <ul id="eq-lots" class="cartes"></ul>
+        </div>
+        <div id="eq-lot" hidden>
+          <button type="button" id="eq-lot-retour" class="discret">← Tous les lots</button>
+          <h2 id="eq-lot-nom"></h2>
+          <p id="eq-lot-resume" class="lignes"></p>
+          <dl id="eq-lot-compteurs" class="compteurs deux"></dl>
+          <button type="button" class="principal" id="eq-recevoir"></button>
+          <button type="button" id="eq-lot-modifier" class="espace">Modifier le lot ou y ajouter des articles</button>
+          <h3>Imprimer</h3>
+          <div class="deux-boutons">
+            <button type="button" id="eq-l-fournisseur">Commande au fournisseur</button>
+            <button type="button" id="eq-l-membres">Contenu par membre</button>
+            <button type="button" id="eq-l-manquants">Pas encore reçu</button>
+          </div>
+          <h3>Par article et taille</h3>
+          <ul id="eq-lot-articles" class="cartes"></ul>
+          <h3>Par membre</h3>
+          <ul id="eq-lot-lignes" class="cartes"></ul>
+        </div>
+      </div>
+      <div id="eq-vue-catalogue" hidden>
+        <div class="barre"><h2>Catalogue</h2><button type="button" class="principal" id="eq-article-nouveau">+ Article</button></div>
+        <ul id="eq-articles" class="cartes"></ul>
       </div>
     </div>
     <p class="aide pied">Connecté : <span id="qui"></span></p>
@@ -405,6 +467,139 @@
   </form>
 </dialog>
 
+<datalist id="eq-tailles"><option value="XS"><option value="S"><option value="M"><option value="L"><option value="XL"><option value="XXL"><option value="3XL"><option value="Unique"></datalist>
+
+<dialog id="nc-dialogue" class="moyen" aria-labelledby="nc-titre">
+  <form id="nc-form" novalidate>
+    <h2 id="nc-titre">Nouvelle commande</h2>
+    <p><strong id="nc-acheteur"></strong> <button type="button" id="nc-changer" class="discret" hidden>Changer</button></p>
+    <div id="nc-choix">
+      <label for="nc-recherche">Membre qui commande</label>
+      <input id="nc-recherche" name="recherche" type="search" autocomplete="off" placeholder="Nom ou prénom">
+      <div id="nc-resultats" class="resultats"></div>
+    </div>
+    <div><label for="nc-date">Date de la commande du membre</label><input id="nc-date" name="date" type="date" min="2000-01-01"></div>
+    <div id="nc-lignes"></div>
+    <button type="button" id="nc-ajouter" class="espace">+ Ajouter un article</button>
+    <p id="nc-total" class="total" role="status"></p>
+    <fieldset>
+      <div><label for="nc-paye">Paiement</label><select id="nc-paye" name="paye"><option value="non">À payer</option><option value="oui">Tout est payé aujourd'hui</option></select></div>
+      <div id="nc-bloc-mode"><label for="nc-mode">Mode de paiement</label><select id="nc-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
+    </fieldset>
+    <p class="aide">Un paiement partiel se note ensuite, article par article.</p>
+    <label for="nc-remarque">Remarque</label>
+    <input id="nc-remarque" name="remarque" maxlength="500" autocomplete="off">
+    <p id="nc-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="nc-enregistrer">Enregistrer</button>
+      <button type="button" id="nc-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lc-dialogue" class="moyen" aria-labelledby="lc-titre">
+  <form id="lc-form" novalidate>
+    <h2 id="lc-titre"></h2>
+    <p id="lc-article"></p>
+    <fieldset>
+      <div><label for="lc-taille">Taille</label><input id="lc-taille" name="taille" list="eq-tailles" maxlength="20" autocomplete="off"></div>
+      <div><label for="lc-quantite">Quantité</label><input id="lc-quantite" name="quantite" type="number" inputmode="numeric" min="1" max="99"></div>
+      <div><label for="lc-prix">Prix unitaire (€)</label><input id="lc-prix" name="prix" inputmode="decimal" autocomplete="off" maxlength="12"></div>
+      <div><label for="lc-date_commande">Commandé par le membre le</label><input id="lc-date_commande" name="date_commande" type="date" min="2000-01-01"></div>
+    </fieldset>
+    <fieldset><legend>Fournisseur</legend>
+      <div class="large"><label for="lc-lot">Lot</label><select id="lc-lot" name="lot"></select></div>
+      <div><label for="lc-recu">Nombre reçu</label><input id="lc-recu" name="recu" type="number" inputmode="numeric" min="0" max="99"></div><div><label for="lc-date_reception">Reçu le</label><input id="lc-date_reception" name="date_reception" type="date" min="2000-01-01"></div>
+    </fieldset>
+    <fieldset><legend>Distribution au membre</legend>
+      <div><label for="lc-livre">Nombre distribué</label><input id="lc-livre" name="livre" type="number" inputmode="numeric" min="0" max="99"></div><div><label for="lc-date_livraison">Distribué le</label><input id="lc-date_livraison" name="date_livraison" type="date" min="2000-01-01"></div>
+    </fieldset>
+    <fieldset><legend>Paiement</legend>
+      <div><label for="lc-montant_paye">Montant déjà payé (€)</label><input id="lc-montant_paye" name="montant_paye" inputmode="decimal" autocomplete="off" maxlength="12"></div><div><label for="lc-mode">Mode de paiement</label><select id="lc-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div><div><label for="lc-date_paiement">Dernier paiement le</label><input id="lc-date_paiement" name="date_paiement" type="date" min="2000-01-01"></div>
+      <div class="bas-case"><button type="button" id="lc-tout-paye">Tout est payé</button></div>
+    </fieldset>
+    <p id="lc-total" class="total" role="status"></p>
+    <label for="lc-remarque">Remarque</label>
+    <input id="lc-remarque" name="remarque" maxlength="500" autocomplete="off">
+    <p id="lc-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="lc-enregistrer">Enregistrer</button>
+      <button type="button" id="lc-annuler">Annuler</button>
+      <button type="button" id="lc-supprimer" class="danger">Supprimer cet article</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="mb-dialogue" class="moyen" aria-labelledby="mb-titre">
+  <form id="mb-form" novalidate>
+    <h2 id="mb-titre"></h2>
+    <p id="mb-resume" class="aide"></p>
+    <p>Cochez les articles concernés, puis choisissez l'action.</p>
+    <ul id="mb-lignes" class="cases"></ul>
+    <fieldset>
+      <div><label for="mb-date">Date</label><input id="mb-date" name="date" type="date" min="2000-01-01"></div>
+      <div><label for="mb-mode">Mode de paiement</label><select id="mb-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
+    </fieldset>
+    <p class="aide">Pour un paiement partiel, fermez cette fenêtre et ouvrez l'article.</p>
+    <p id="mb-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="principal" id="mb-remettre">Distribuer les articles cochés</button>
+      <button type="button" class="principal" id="mb-payer">Noter les articles cochés comme payés</button>
+      <button type="button" id="mb-nouvelle">+ Nouvelle commande pour ce membre</button>
+      <button type="button" id="mb-annuler">Fermer</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="lo-dialogue" class="moyen" aria-labelledby="lo-titre">
+  <form id="lo-form" novalidate>
+    <h2 id="lo-titre"></h2>
+    <div><label for="lo-nom">Nom du lot</label><input id="lo-nom" name="nom" maxlength="80" autocomplete="off"></div>
+    <div><label for="lo-date">Commandé au fournisseur le (vide = en préparation)</label><input id="lo-date" name="date" type="date" min="2000-01-01"></div>
+    <label for="lo-remarque">Remarque</label>
+    <input id="lo-remarque" name="remarque" maxlength="500" autocomplete="off">
+    <div id="lo-choix"><h3 id="lo-choix-titre"></h3><ul id="lo-lignes" class="cases"></ul></div>
+    <p id="lo-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="lo-enregistrer">Enregistrer</button>
+      <button type="button" id="lo-annuler">Annuler</button>
+      <button type="button" id="lo-supprimer" class="danger">Supprimer ce lot</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="rc-dialogue" class="moyen" aria-labelledby="rc-titre">
+  <form id="rc-form" novalidate>
+    <h2 id="rc-titre"></h2>
+    <p class="aide">Indiquez combien d'articles sont arrivés. Laissez 0 pour ceux qui manquent : ils restent attendus.</p>
+    <div><label for="rc-date">Reçu le</label><input id="rc-date" name="date" type="date" min="2000-01-01"></div>
+    <button type="button" id="rc-tout" class="espace">Tout est arrivé</button>
+    <ul id="rc-lignes" class="cases"></ul>
+    <p id="rc-total" class="total" role="status"></p>
+    <p id="rc-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="rc-enregistrer">Enregistrer</button>
+      <button type="button" id="rc-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ar-dialogue" class="petit" aria-labelledby="ar-titre">
+  <form id="ar-form" novalidate>
+    <h2 id="ar-titre"></h2>
+    <div><label for="ar-nom">Nom</label><input id="ar-nom" name="nom" maxlength="100" autocomplete="off"></div>
+    <div><label for="ar-prix">Prix (€)</label><input id="ar-prix" name="prix" inputmode="decimal" autocomplete="off" maxlength="12"></div>
+    <label for="ar-actif">Proposé aux membres</label>
+    <select id="ar-actif" name="actif"><option value="oui">Oui</option><option value="non">Non</option></select>
+    <p class="aide">Les commandes déjà notées gardent leur nom et leur prix.</p>
+    <p id="ar-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button class="principal" id="ar-enregistrer">Enregistrer</button>
+      <button type="button" id="ar-annuler">Annuler</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="question" class="petit" aria-labelledby="question-titre">
   <h2 id="question-titre"></h2>
   <p id="question-texte"></p>
@@ -424,6 +619,7 @@
 <script src="presences.js"></script>
 <script src="membres.js"></script>
 <script src="listes.js"></script>
+<script src="equipements.js"></script>
 <script src="evenements.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>

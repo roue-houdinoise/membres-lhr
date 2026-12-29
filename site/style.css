@@ -141,7 +141,8 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 }
 
 /* Événements */
-.onglets { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-bottom: 1.2rem; }
+.onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: 1.2rem; }
+.onglets button { padding-inline: .3rem; }
 .onglets button { font-weight: 600; }
 .onglets [aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: #fff; }
 .lignes { white-space: pre-line; margin: .4rem 0 1rem; overflow-wrap: anywhere; }
@@ -154,8 +155,8 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .ligne-tarif { display: grid; grid-template-columns: 1fr 6rem 46px; gap: .5rem; margin-bottom: .5rem; }
 .ligne-tarif button { padding: 0; }
-#aj-resultats { display: grid; gap: .3rem; margin: .5rem 0; }
-#aj-resultats button { text-align: left; }
+#aj-resultats, .resultats { display: grid; gap: .3rem; margin: .5rem 0; }
+#aj-resultats button, .resultats button { text-align: left; }
 .personne { display: grid; gap: .5rem; margin-top: .7rem; padding: .8rem; background: var(--fond); border-radius: 10px; }
 .sous-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 0 1rem; }
 #in-avec:empty { display: none; }
@@ -163,7 +164,7 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .ligne-nombre + .aide { margin: .4rem 0 0; }
 #in-accompagnants { margin: .6rem 0; }
 .cartes .accompagnant { margin-left: 1.5rem; }
-#ev-detail h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--vert); }
+#ev-detail h3, #eq-lot h3 { margin: 1.2rem 0 .4rem; font-size: 1rem; color: var(--vert); }
 
 /* Listes d'un événement */
 @media print {
@@ -179,7 +180,7 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
   .page.liste-ev th, .page.liste-ev td { width: auto; padding: 1.2mm 1.5mm; line-height: 1.2; text-align: left; overflow-wrap: anywhere; }
   .page.liste-ev .droite { text-align: right; }
   .page.liste-ev .centre { text-align: center; }
-  .liste-ev .gras td, .liste-ev .principale td:nth-child(2) { font-weight: 700; }
+  .liste-ev .gras td, .liste-ev .principale td:nth-child(2), .liste-ev .tete td:first-child { font-weight: 700; }
   .page.liste-ev .haute td { height: 8.5mm; padding-block: 0; }
   .bilan { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4mm; align-items: start; }
 }
@@ -192,3 +193,20 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
   .liste-ev.a3 h2, .liste-ev.a3 header p { font-size: 17pt; }
   .page.liste-ev.a3 .haute td { height: 12mm; }
 }
+
+/* Équipements */
+.onglets.sous [aria-pressed="true"] { background: #fff; color: var(--vert); border-width: 2px; }
+.espace { margin: .6rem 0; }
+.bas-case { align-self: end; margin-top: .6rem; }
+.large-cartes { grid-template-columns: 1fr; }
+.groupe-membre { padding: .6rem; background: #fff; border-radius: 10px; }
+.cartes .groupe-membre button { height: auto; margin-top: .4rem; }
+.cartes .nom-membre { min-height: 40px; margin: 0; padding: .2rem .4rem; border: 0; background: none; font-weight: 700; text-decoration: underline; color: var(--vert); }
+.cartes li > div { padding: .7rem 1rem; background: #fff; border-radius: 8px; }
+.cases { list-style: none; margin: .5rem 0; padding: 0; }
+.cases li { border-bottom: 1px solid #dde3e0; }
+.cases label, .cases li:not(:has(label)) { display: flex; align-items: center; gap: .8rem; margin: 0; padding: .6rem .2rem; font-weight: 400; }
+.cases input[type="checkbox"] { flex: none; width: 24px; min-height: 24px; }
+.cases input[type="number"] { flex: none; width: 5rem; margin-left: auto; }
+.cases strong, .cases span span { display: block; overflow-wrap: anywhere; }
+.cases span span { color: #55605b; font-size: .95rem; }
