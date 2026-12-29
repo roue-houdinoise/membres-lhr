@@ -129,6 +129,19 @@ const Membres = (() => {
     return b;
   }
 
+  function boutonEquipements(m) {
+    const b = element("button", "Commandes d'équipement");
+    b.type = "button";
+    b.addEventListener("click", async () => {
+      await quitter();
+      if ($("fiche").open) return;
+      Equipements.pourMembre(m);
+      Evenements.vue("equipements");
+      window.scrollTo(0, 0);
+    });
+    return b;
+  }
+
   // Affiliations du membre dont la fiche est ouverte
   function dessinerHistorique(message) {
     const m = ouvert, bloc = $("historique");
@@ -150,7 +163,7 @@ const Membres = (() => {
     const info = element("p", message, "info");
     info.setAttribute("role", "status");
     bloc.replaceChildren(element("h3", "Affiliations"), info, ...lignes,
-      Affiliations.pour(m.id, annee()) ? boutonBulletin(m) : bouton(`Affilier pour ${annee()}`, "principal", annee()));
+      Affiliations.pour(m.id, annee()) ? boutonBulletin(m) : bouton(`Affilier pour ${annee()}`, "principal", annee()), boutonEquipements(m));
   }
 
   function lire() {
@@ -227,7 +240,7 @@ const Membres = (() => {
 
   async function supprimer() {
     const m = ouvert;
-    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche et toutes ses affiliations seront effacées définitivement. Son nom reste dans les événements où il est inscrit. Cette action ne peut pas être annulée.",
+    if (!(await demander(`Supprimer ${nomComplet(m)} ?`, "La fiche et toutes ses affiliations seront effacées définitivement. Son nom reste dans les événements et les commandes d'équipement. Cette action ne peut pas être annulée.",
       "Supprimer définitivement", "Garder la fiche", true))) return;
     occupe(true);
     const { error } = await db.from("membres").delete().eq("id", m.id);

@@ -155,6 +155,8 @@ const Bulletins = (() => {
 
   return {
     ouvrir,
+    // Phrase de paiement, reprise sur le bon de commande d'équipements
+    paiement: async () => { if (!("paiement" in textes)) await charger(); return remplir("paiement", new Date().getFullYear()); },
     vider: () => {
       textes = {}; choix = null; form.reset(); $("impression").replaceChildren();
       for (const id of ["textes", "bulletins"]) if ($(id).open) $(id).close();

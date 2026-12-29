@@ -19,6 +19,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 6. **Bulletins d'adhésion** : impression ou PDF, pour un membre ou selon les filtres, avec lettre du comité en option. Les textes se modifient dans l'application. Seules les coordonnées du membre sont préremplies.
 7. **Liste de présence** à signer (A4 ou A3), d'après le modèle du club : seulement les cyclistes en règle de cotisation pour l'année choisie.
 8. **Événements** (soupers, voyages en car) : nom, date, places, tarifs et menus libres ; une inscription par personne, membre ou non, avec paiement (liquide ou banque), liste d'attente et totaux. Jamais plus d'inscrits que de places. Puis impressions et export.
+9. **Équipements** : catalogue et prix modifiables ; commandes par membre (date, article, taille, quantité) ; lots envoyés au fournisseur unique ; réception complète ou partielle ; distribution au membre ; paiement par article, complet ou partiel. Listes A4 ou A3 : commande au fournisseur, contenu du lot, pas encore reçu, reçu à distribuer, à payer, bon de commande vide.
 
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
@@ -32,6 +33,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 - **Tarifs par année** : changer le tarif 2027 ne modifie pas les montants de 2026. Tarifs 2027 confirmés : 40 € et 15 €.
 - **Paiement anticipé** : une cotisation 2027 peut être notée dès décembre 2026. Elle vaut du 01/01/2027 au 31/12/2027.
 - **Carte de la fédération (FBC)** : demandée année par année, avec son propre prix et son propre paiement, à part de l'inscription. Elle n'est pas reprise au renouvellement. Prix 2026 et 2027 pas encore connus. Les « oui » de l'Excel deviennent des cartes 2025, paiement non précisé.
+- **Équipements** : une commande garde le nom et le prix de l'article au jour de la commande. On ne peut ni recevoir plus que commandé, ni distribuer plus que reçu, ni encaisser plus que le total.
 - Un membre non renouvelé devient « ancien membre » et garde son historique. La suppression définitive reste possible.
 
 ## Données de départ
@@ -46,7 +48,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 - Envoi d'e-mails de rappel
 - Accès des membres à leur propre fiche
 - Paiement en ligne
-- Stock et commandes d'équipements
+- Stock d'équipements
 
 ## V2
 À choisir après quelques semaines d'utilisation. Candidats : liste de signatures pour l'assemblée générale, présences aux sorties.

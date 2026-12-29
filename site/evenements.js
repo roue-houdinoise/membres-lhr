@@ -469,11 +469,12 @@ const Evenements = (() => {
 
   // ---------- Navigation et boutons ----------
   function vue(nom) {
-    for (const v of ["membres", "evenements"]) {
+    for (const v of ["membres", "evenements", "equipements"]) {
       $("vue-" + v).hidden = v !== nom;
       $("onglet-" + v).setAttribute("aria-pressed", String(v === nom));
     }
     if (nom === "evenements") charger();
+    if (nom === "equipements") Equipements.charger();
   }
   const paiementDuJour = (ch, apres) => () => { if (ch.paye.value === "oui" && !ch.date_paiement.value) ch.date_paiement.value = aujourdhui(); apres(); };
   const annulable = (dialogue, bouton, quitter) => {
@@ -483,6 +484,7 @@ const Evenements = (() => {
 
   $("onglet-membres").addEventListener("click", () => vue("membres"));
   $("onglet-evenements").addEventListener("click", () => vue("evenements"));
+  $("onglet-equipements").addEventListener("click", () => vue("equipements"));
   $("ev-nouveau").addEventListener("click", () => ouvrirEvenement(null));
   $("ev-retour").addEventListener("click", () => { courant = null; $("ev-info").textContent = ""; dessiner(); });
   $("ev-modifier").addEventListener("click", () => ouvrirEvenement(courant));
@@ -528,6 +530,7 @@ const Evenements = (() => {
   annulable("in-dialogue", "in-annuler", quitterInscription);
 
   return {
+    vue,
     vider: () => {
       tour++;
       evenements = []; inscriptions = []; courant = null; personnes = []; ajoutAvec = null; evOuvert = inOuverte = null;
@@ -536,8 +539,7 @@ const Evenements = (() => {
       for (const id of ["aj-personnes", "aj-resultats", "ev-tarifs", "ev-liste", "ev-compteurs", "ev-argent"]) $(id).replaceChildren();
       for (const id of ["ev-info", "ev-nom", "ev-resume", "ev-details", "ev-place-libre", "in-titre", "in-avec"]) $(id).textContent = "";
       dessiner();
-      $("vue-membres").hidden = false; $("vue-evenements").hidden = true;
-      $("onglet-membres").setAttribute("aria-pressed", "true"); $("onglet-evenements").setAttribute("aria-pressed", "false");
+      vue("membres");
     },
   };
 })();

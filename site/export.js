@@ -76,9 +76,9 @@ const Export = (() => {
 
   // Renvoie le nombre de membres exportés, ou l'erreur
   async function telecharger() {
-    const [m, a, t, e, i] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
-      Outils.lireTout("evenements"), Outils.lireTout("inscriptions")]);
-    const error = m.error || a.error || t.error || e.error || i.error;
+    const [m, a, t, e, i, l, c] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
+      Outils.lireTout("evenements"), Outils.lireTout("inscriptions"), Outils.lireTout("lots"), Outils.lireTout("commandes")]);
+    const error = m.error || a.error || t.error || e.error || i.error || l.error || c.error;
     if (error) return { error };
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
     const membres = m.data.sort((x, y) => ordre.compare(x.nom, y.nom) || ordre.compare(x.prenom, y.prenom));
@@ -114,6 +114,11 @@ const Export = (() => {
         ["Groupe", 9, champ("groupe")], ["Tarif", 26, champ("tarif")], ["Montant", 12, (l) => nombre(l.montant), "euro"], ["Menu", 16, champ("menu")],
         ["Liste d'attente", 14, (l) => l.attente ? "Oui" : "Non"], ["Payé", 9, (l) => l.montant === 0 ? "Gratuit" : l.paye ? "Oui" : "Non"], ["Mode", 10, champ("mode")],
         ["Date de paiement", 17, champ("date_paiement"), "date"], ["Remarque", 30, champ("remarque")]], i.data)],
+      ["Équipements", feuille([["N° membre", 11, champ("membre_id")], ["Nom", 24, champ("nom")], ["Prénom", 18, champ("prenom")], ["Commandé le", 13, champ("date_commande"), "date"],
+        ["Article", 36, champ("article")], ["Taille", 9, champ("taille")], ["Quantité", 10, champ("quantite")], ["Prix unitaire", 13, (x) => nombre(x.prix), "euro"], ["Total", 12, (x) => Number(x.prix) * x.quantite, "euro"],
+        ["Lot", 24, (x) => l.data.find((y) => y.id === x.lot_id)?.nom], ["Lot commandé le", 16, (x) => l.data.find((y) => y.id === x.lot_id)?.date_commande, "date"],
+        ["Reçu", 7, champ("recu")], ["Reçu le", 12, champ("date_reception"), "date"], ["Distribué", 10, champ("livre")], ["Distribué le", 13, champ("date_livraison"), "date"],
+        ["Payé", 12, (x) => nombre(x.montant_paye), "euro"], ["Reste à payer", 14, (x) => Number(x.prix) * x.quantite - Number(x.montant_paye), "euro"], ["Mode", 10, champ("mode")], ["Payé le", 12, champ("date_paiement"), "date"], ["Remarque", 30, champ("remarque")]], c.data)],
     ]);
     const lien = document.createElement("a");
     lien.href = URL.createObjectURL(fichier);

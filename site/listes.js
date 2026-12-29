@@ -117,5 +117,14 @@ const Listes = (() => {
         Array.from({ length: lignes }, (_, k) => ({ cellules: [k + 1, "", "", "", "", "", ""], classe: "haute" })))));
   }
 
-  return { reservations, attente, aPayer, depart, vide, impayes };
+  // Liste sans événement, par exemple pour les équipements
+  function libre(titre, soustitre, precision, papier, ...contenu) {
+    const p = element("section", "", `page liste-ev ${papier}`), h = element("header");
+    h.append(element("h1", titre), element("p", soustitre));
+    p.append(h, element("p", precision, "sous-titre"), ...contenu);
+    $("impression").replaceChildren(p);
+    imprimer(`${soustitre} - ${titre}`);
+  }
+
+  return { libre, tableau, reservations, attente, aPayer, depart, vide, impayes };
 })();
