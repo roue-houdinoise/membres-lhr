@@ -109,6 +109,7 @@ const Evenements = (() => {
       ? `Une place est libre. Première personne en attente : ${nomComplet(attente[0])}. Ouvrez sa ligne pour l'inscrire.` : "";
     const impayes = Listes.impayes(toutes).length;
     $("li-reservations").disabled = !inscrits.length;
+    $("ev-demandes").disabled = !impayes;
     $("li-attente").hidden = !attente.length;
     $("li-attente").textContent = `Liste d'attente (${attente.length})`;
     $("li-apayer").disabled = !impayes;
@@ -379,6 +380,7 @@ const Evenements = (() => {
   function ouvrirInscription(i) {
     const ev = courant;
     inOuverte = i;
+    $("in-demande").hidden = i.attente || !ensemble(i).some((x) => !x.attente && !x.paye && x.montant !== 0);
     fi.reset();
     const remplir = (c, options, valeur) => { const s = choix(options, valeur, ""); ci[c].replaceChildren(...s.children); ci[c].value = valeur ?? ""; };
     remplir("tarif", optionsTarif(ev), i.tarif);
@@ -530,6 +532,13 @@ const Evenements = (() => {
   fi.addEventListener("submit", enregistrerInscription);
   $("in-supprimer").addEventListener("click", supprimerInscription);
   annulable("in-dialogue", "in-annuler", quitterInscription);
+  const demanderPaiements = (seul) => Demandes.ouvrir({ titre: courant.nom, filtre: { evenement_id: courant.id }, seul, apres: charger });
+  $("ev-demandes").addEventListener("click", () => demanderPaiements());
+  $("in-demande").addEventListener("click", async () => {
+    const r = inOuverte.reservation;
+    await quitterInscription();
+    if (!$("in-dialogue").open) demanderPaiements((d) => d.reservation === r);
+  });
 
   return {
     vue,

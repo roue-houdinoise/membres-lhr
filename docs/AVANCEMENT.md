@@ -31,4 +31,4 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Blocage des commandes après l'envoi du lot et échange de taille : validés et en ligne le 29/12/2026
 - Manuel des responsables envoyé le 29/12/2026
 - Mode de paiement des cotisations et caisse du jour : validés et en ligne le 30/12/2026
-- Étape suivante prévue : e-mails de demande de paiement (repas et équipements) avec code QR, dès que le club a son adresse Gmail
+- Demandes de paiement par e-mail avec code QR (repas et équipements) : en test depuis le 30/12/2026. Reste à faire : mot de passe d'application Yahoo dans Supabase (secret MAIL_MOT_DE_PASSE), puis un essai réel

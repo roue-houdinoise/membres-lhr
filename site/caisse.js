@@ -6,7 +6,8 @@ const Caisse = (() => {
   const MODES = [["liquide", "Liquide"], ["banque", "Banque"], ["", "Mode non précisé"]];
   const TYPES = ["Cotisations", "Cartes FBC", "Événements", "Équipements"];
   const ordre = new Intl.Collator("fr", { sensitivity: "base" });
-  let recettes = [], tour = 0;
+  let recettes = [], attendus = [], tour = 0;
+  const { simple, demander } = Outils;
   const somme = (l) => Math.round(l.reduce((s, r) => s + r.montant, 0) * 100) / 100;
   const nom = (x) => [x?.nom, x?.prenom].filter(Boolean).join(" ");
 
@@ -35,16 +36,66 @@ const Caisse = (() => {
     return l;
   }
 
+  // ---------- Virements reçus ----------
+  // Tout ce qui reste à payer pour les événements et les équipements, avec la communication demandée
+  function paiementsAttendus(membres, _a, evenements, inscriptions, commandes, _p, demandes) {
+    const l = [], prefixe = { souper: "SOUPER", car: "CAR" };
+    const code = (p, d) => d ? `${p}-${String(d.id).padStart(4, "0")}` : "";
+    for (const r of new Set(inscriptions.filter((i) => !i.attente && !i.paye && Number(i.montant) > 0).map((i) => i.reservation))) {
+      const g = inscriptions.filter((i) => i.reservation === r && !i.attente).sort((a, b) => a.id - b.id), dus = g.filter((i) => !i.paye && Number(i.montant) > 0);
+      const ev = evenements.find((e) => e.id === g[0].evenement_id);
+      l.push({ nom: nom(g.find((i) => i.membre_id) ?? g[0]), noms: g.map(nom).join(" "), objet: `${ev?.nom ?? ""}, ${dus.length} personne${dus.length > 1 ? "s" : ""}`, montant: dus.reduce((s, i) => s + Number(i.montant), 0),
+        code: code(prefixe[ev?.type], demandes.find((d) => d.reservation === r)),
+        payer: (date) => db.from("inscriptions").update({ paye: true, mode: "banque", date_paiement: date }).in("id", dus.map((i) => i.id)).eq("paye", false).select("id") });
+    }
+    const reste = (c) => Math.round((Number(c.prix) * c.quantite - Number(c.montant_paye)) * 100) / 100;
+    for (const id of new Set(commandes.filter((c) => c.membre_id && reste(c) > 0).map((c) => c.membre_id))) {
+      const dus = commandes.filter((c) => c.membre_id === id && reste(c) > 0), qui = nom(membres.find((m) => m.id === id) ?? dus[0]);
+      l.push({ nom: qui, noms: qui, objet: `Équipements : ${dus.map((c) => `${c.quantite} × ${c.article}`).join(", ")}`, montant: dus.reduce((s, c) => s + reste(c), 0), code: code("EQUIP", demandes.find((d) => d.membre_id === id)),
+        payer: (date) => db.rpc("payer_articles", { p_ids: dus.map((c) => c.id), p_date: date, p_mode: "banque" }) });
+    }
+    return l.sort((a, b) => ordre.compare(a.nom, b.nom));
+  }
+
+  function chercherVirement() {
+    const q = simple($("ca-communication").value), compact = q.replace(/[^a-z0-9]/g, ""), mots = q.split(" ").filter(Boolean);
+    const vus = q ? attendus.filter((x) => (x.code && compact.includes(simple(x.code).replace("-", ""))) || mots.every((m) => simple(`${x.code} ${x.noms}`).includes(m))) : [];
+    $("ca-virements").replaceChildren(...vus.slice(0, 10).map((x) => {
+      const li = element("li"), b = element("button");
+      b.type = "button";
+      b.append(element("strong", `${x.nom} : ${euros(x.montant)}`), element("span", [x.code, x.objet].filter(Boolean).join(" · ")), element("span", "Noter comme payé par banque", "etat paye"));
+      b.addEventListener("click", () => noterVirement(x));
+      li.append(b);
+      return li;
+    }));
+    if (q && !vus.length) $("ca-virement-info").textContent = "Rien à payer sous cette communication ou ce nom. C'est peut-être déjà noté.";
+    else if (q) $("ca-virement-info").textContent = "";
+  }
+
+  async function noterVirement(x) {
+    const d = $("ca-date-virement");
+    if (!d.value || !d.validity.valid || d.value > aujourdhui()) { $("ca-virement-info").textContent = "Indiquez la date du virement (pas dans le futur)."; d.focus(); return; }
+    if (!(await demander("Virement reçu ?", `${x.nom} a payé ${euros(x.montant)} par banque le ${dateFr(d.value)}, pour : ${x.objet}. Vérifiez que le montant de l'extrait est le même.`, "Noter comme payé", "Revenir"))) return;
+    const { data, error } = await x.payer(d.value);
+    const rien = !error && (Array.isArray(data) ? !data.length : !data);
+    if (!error && !rien) $("ca-communication").value = "";
+    await charger();
+    $("ca-virement-info").textContent = error ? messageErreur(error) : rien ? "Ce paiement vient d'être noté par un autre responsable." : `${x.nom} : ${euros(x.montant)} notés par banque.`;
+  }
+
   async function charger() {
     const ceTour = ++tour;
     if (!$("ca-date").value) $("ca-date").value = aujourdhui();
     $("ca-date").max = aujourdhui();
     $("ca-info").textContent = "Chargement de la caisse…";
-    const r = await Promise.all(["membres", "affiliations", "evenements", "inscriptions", "commandes", "paiements_commandes"].map((t) => lireTout(t)));
+    const r = await Promise.all(["membres", "affiliations", "evenements", "inscriptions", "commandes", "paiements_commandes", "demandes"].map((t) => lireTout(t)));
     if (ceTour !== tour) return;
     const erreur = r.find((x) => x.error)?.error;
     $("ca-info").textContent = erreur ? messageErreur(erreur) : "";
     recettes = erreur ? [] : rassembler(...r.map((x) => x.data));
+    attendus = erreur ? [] : paiementsAttendus(...r.map((x) => x.data));
+    if (!$("ca-date-virement").value) $("ca-date-virement").value = aujourdhui();
+    chercherVirement();
     dessiner();
   }
 
@@ -95,9 +146,10 @@ const Caisse = (() => {
   $("ca-precedent").addEventListener("click", () => changerJour(-1));
   $("ca-suivant").addEventListener("click", () => changerJour(1));
   $("ca-imprimer").addEventListener("click", imprimer);
+  $("ca-communication").addEventListener("input", chercherVirement);
 
   return {
     charger,
-    vider: () => { tour++; recettes = []; $("ca-date").value = $("ca-info").textContent = ""; dessiner(); },
+    vider: () => { tour++; recettes = []; attendus = []; $("ca-date").value = $("ca-date-virement").value = $("ca-communication").value = $("ca-info").textContent = $("ca-virement-info").textContent = ""; $("ca-virements").replaceChildren(); dessiner(); },
   };
 })();

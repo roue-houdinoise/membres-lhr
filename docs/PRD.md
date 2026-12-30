@@ -22,6 +22,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 9. **Équipements** : catalogue et prix modifiables ; commandes par membre (date, article, taille, quantité) ; lots envoyés au fournisseur unique ; réception complète ou partielle ; distribution au membre ; paiement par article, complet ou partiel. Listes A4 ou A3 : commande au fournisseur, contenu du lot, pas encore reçu, reçu à distribuer, à payer, bon de commande vide.
 10. **Stock d'équipements** : nombre disponible par article et par taille, inventaire et corrections datées avec leur raison, commandes au fournisseur pour le stock, commande d'un membre servie depuis le stock, liste A4 ou A3 et export. Le stock ne descend jamais sous zéro. Une commande envoyée au fournisseur est bloquée (correction possible avec avertissement) ; une taille qui ne convient pas se règle par un échange, sans modifier la commande. Sans valeur du stock, prix d'achat ni alerte.
 11. **Caisse du jour** : pour une date choisie, total reçu en liquide et par banque, avec le nom, l'objet et le montant de chaque paiement (cotisations, cartes FBC, événements, équipements). Impression A4. Le mode de paiement est aussi noté pour les cotisations et les cartes.
+12. **Demandes de paiement** (événements et équipements) : e-mail ou page imprimée avec le détail, le montant, un code QR de virement et une communication propre à chaque réservation ou membre. Envoi à une personne ou à tous ceux qui doivent encore payer, après vérification de la liste ; date du dernier envoi conservée ; essai possible à sa propre adresse. Les virements reçus se notent à la main, en cherchant la communication dans l'onglet Caisse. Envoi depuis l'adresse du club ; le mot de passe est un secret Supabase.
 
 ## Règles
 - **Année calendrier** : une affiliation 2026 se termine le 31/12/2026, quelle que soit la date d'inscription.
@@ -47,7 +48,7 @@ Remplacer le fichier Excel des membres par une application en ligne qui montre, 
 
 ## Hors cadre
 - Présences aux sorties et cadeau d'assiduité (30 présences)
-- Envoi d'e-mails de rappel
+- Envoi d'e-mails de rappel pour les cotisations
 - Accès des membres à leur propre fiche
 - Paiement en ligne
 - Valeur du stock, prix d'achat et alertes de stock bas

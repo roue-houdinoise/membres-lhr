@@ -123,6 +123,7 @@ const Equipements = (() => {
     $("eq-vide").hidden = vues.length > 0;
     $("eq-vide").textContent = desMembres().length ? "Aucune commande ne correspond à ces filtres." : "Aucune commande pour l'instant.";
     $("eq-i-distribuer").disabled = !commandes.some((c) => aRemettre(c) > 0);
+    $("eq-demandes").disabled = !commandes.some((c) => c.membre_id && reste(c) > 0);
     $("eq-i-payer").disabled = !commandes.some((c) => reste(c) > 0);
     $("eq-i-commander").disabled = !commandes.some(aCommander);
   }
@@ -469,6 +470,7 @@ const Equipements = (() => {
       return i;
     }));
     mb.c.date.value = aujourdhui();
+    $("mb-demande").hidden = !c.membre_id || !(somme(l, reste) > 0);
     $("mb-nouvelle").hidden = !c.membre_id || !Membres.liste().some((m) => m.id === c.membre_id);
     mb.ouvrir();
   }
@@ -693,6 +695,8 @@ const Equipements = (() => {
       element("p", `Tailles : ${TAILLES.join(", ")}.`), element("p", reglement), element("p", "Communication : Équipements - votre nom."), element("p", "Signature :"));
   }
 
+  const demanderPaiements = (seul) => Demandes.ouvrir({ titre: "Équipements à payer", filtre: {}, seul, apres: charger });
+
   // ---------- Boutons ----------
   for (const v of ["commandes", "lots", "stock", "catalogue"]) $("eq-onglet-" + v).addEventListener("click", () => { sousVue = v; lotOuvert = null; $("eq-info").textContent = ""; dessiner(); });
   for (const id of ["eq-recherche", "eq-f-etat", "eq-f-lot"]) $(id).addEventListener("input", dessinerCommandes);
@@ -703,6 +707,8 @@ const Equipements = (() => {
     "eq-stock-ajouter": () => ouvrirStock(), "eq-stock-commander": () => ouvrirCommande(CLUB), "eq-lot-stock": () => ouvrirCommande(CLUB, lotOuvert),
     "eq-l-fournisseur": listeFournisseur, "eq-l-membres": listeLotMembres, "eq-l-manquants": listeManquants,
     "nc-changer": () => choisirAcheteur(null), "nc-ajouter": () => { ajouterArticle(); calculer(); }, "lc-supprimer": supprimerLigne, "lc-corriger": debloquer, "lc-echanger": ouvrirEchange, "lo-supprimer": supprimerLot,
+    "eq-demandes": () => demanderPaiements(),
+    "mb-demande": async () => { const id = client.membre_id; await mb.quitter(); if (!mb.ouverte()) demanderPaiements((d) => d.membre_id === id); },
     "mb-remettre": remettre, "mb-payer": solder, "mb-nouvelle": () => { const m = Membres.liste().find((x) => x.id === client.membre_id); mb.fermer(); ouvrirCommande(m); },
     "rc-tout": () => { for (const i of saisis()) i.value = i.max; compterReception(); },
     "lc-tout-paye": () => { const p = montant(li.c.prix.value), q = entier(li.c.quantite.value, 1, 99); if (p >= 0 && q) li.c.montant_paye.value = versTexte(p * q); dateParDefaut("montant_paye", "date_paiement"); montrerLigne(); },

@@ -197,6 +197,12 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 /* Équipements */
 .onglets.sous [aria-pressed="true"] { background: #fff; color: var(--vert); border-width: 2px; }
 .espace { margin: .6rem 0; }
+.avis { padding: .7rem 1rem; background: #fef3c7; border-radius: 8px; }
+#dp-liste input[type="email"] { margin: 0 0 .5rem; }
+#dp-liste details { margin: 0 0 .6rem; }
+#dp-liste summary { padding: .4rem .2rem; color: var(--vert); cursor: pointer; }
+#dp-liste li:not(:has(> span)) { display: block; padding: 0; }
+@media print { .demande .qr { display: block; width: 62mm; margin: 2mm auto 4mm; } .demande .destinataire { font-size: 13pt; font-weight: 700; } .demande p { margin-top: 3mm; } }
 #lc-form :disabled { background: #eef1ef; color: #55605b; opacity: 1; }
 #vue-equipements [hidden], dialog [hidden] { display: none; }
 .bas-case { align-self: end; margin-top: .6rem; }
