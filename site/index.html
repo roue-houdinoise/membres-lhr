@@ -37,6 +37,7 @@
       <button type="button" id="onglet-membres" aria-pressed="true">Membres</button>
       <button type="button" id="onglet-evenements" aria-pressed="false">Événements</button>
       <button type="button" id="onglet-equipements" aria-pressed="false">Équipements</button>
+      <button type="button" id="onglet-caisse" aria-pressed="false">Caisse</button>
     </nav>
     <div id="vue-membres">
     <div class="barre">
@@ -123,6 +124,20 @@
       </div>
     </div>
 
+    <div id="vue-caisse" hidden>
+      <p id="ca-info" class="info" role="status"></p>
+      <div class="barre"><h2>Caisse du jour</h2></div>
+      <label for="ca-date">Date</label>
+      <input id="ca-date" type="date" min="2000-01-01">
+      <div class="deux-boutons espace">
+        <button type="button" id="ca-precedent">← Jour précédent</button>
+        <button type="button" id="ca-suivant">Jour suivant →</button>
+      </div>
+      <dl id="ca-compteurs" class="compteurs deux"></dl>
+      <button type="button" id="ca-imprimer" class="espace">Imprimer la caisse du jour</button>
+      <div id="ca-listes"></div>
+      <p id="ca-vide" class="aide"></p>
+    </div>
     <div id="vue-equipements" hidden>
       <p id="eq-info" class="info" role="status"></p>
       <nav class="onglets sous" aria-label="Équipements">
@@ -261,6 +276,7 @@
     <fieldset><legend>Paiement de l'inscription</legend>
       <div><label for="a-paye">État</label><select id="a-paye" name="paye"><option value="non">À payer</option><option value="oui">Payé</option></select></div>
       <div id="bloc-date"><label for="a-date">Date de paiement</label><input id="a-date" name="date_paiement" type="date" min="2000-01-01"></div>
+      <div id="bloc-mode"><label for="a-mode">Mode de paiement</label><select id="a-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
     </fieldset>
     <fieldset><legend>Carte de la fédération (FBC)</legend>
       <div><label for="a-carte">Carte</label><select id="a-carte" name="carte"><option value="non">Non demandée</option><option value="oui">Demandée</option></select></div>
@@ -269,6 +285,7 @@
       <div><label for="a-carte-prix">Prix de la carte (€)</label><input id="a-carte-prix" name="carte_prix" inputmode="decimal" placeholder="Pas encore connu" autocomplete="off" maxlength="12"></div>
       <div><label for="a-carte-payee">Paiement de la carte</label><select id="a-carte-payee" name="carte_payee"><option value="non">À payer</option><option value="oui">Payée</option><option value="" id="carte-non-precise">Non précisé</option></select></div>
       <div id="bloc-carte-date"><label for="a-carte-date">Carte payée le</label><input id="a-carte-date" name="carte_date" type="date" min="2000-01-01"></div>
+      <div id="bloc-carte-mode"><label for="a-carte-mode">Mode de paiement de la carte</label><select id="a-carte-mode" name="carte_mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
     </fieldset>
     <p id="affil-erreur" class="erreur" role="alert"></p>
     <div class="actions">
@@ -690,6 +707,7 @@
 <script src="membres.js"></script>
 <script src="listes.js"></script>
 <script src="equipements.js"></script>
+<script src="caisse.js"></script>
 <script src="evenements.js"></script>
 <script src="motdepasse.js"></script>
 <script src="app.js"></script>

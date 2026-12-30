@@ -76,9 +76,9 @@ const Export = (() => {
 
   // Renvoie le nombre de membres exportés, ou l'erreur
   async function telecharger() {
-    const [m, a, t, e, i, l, c, r, k] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
-      Outils.lireTout("evenements"), Outils.lireTout("inscriptions"), Outils.lireTout("lots"), Outils.lireTout("commandes"), Outils.lireTout("articles"), Outils.lireTout("stock_mouvements")]);
-    const error = m.error || a.error || t.error || e.error || i.error || l.error || c.error || r.error || k.error;
+    const [m, a, t, e, i, l, c, r, k, p] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
+      Outils.lireTout("evenements"), Outils.lireTout("inscriptions"), Outils.lireTout("lots"), Outils.lireTout("commandes"), Outils.lireTout("articles"), Outils.lireTout("stock_mouvements"), Outils.lireTout("paiements_commandes")]);
+    const error = m.error || a.error || t.error || e.error || i.error || l.error || c.error || r.error || k.error || p.error;
     if (error) return { error };
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
     const membres = m.data.sort((x, y) => ordre.compare(x.nom, y.nom) || ordre.compare(x.prenom, y.prenom));
@@ -98,10 +98,10 @@ const Export = (() => {
         ["Année", 8, champ("annee")], ["N° membre", 11, champ("membre_id")], ["Nom", 24, (l) => de(l)?.nom], ["Prénom", 18, (l) => de(l)?.prenom],
         ["Type", 14, (l) => TYPES[l.type]], ["Statut", 20, (l) => STATUTS[l.statut]], ["Cotisation", 12, (l) => nombre(l.cotisation), "euro"],
         ["Équipement", 30, champ("equipement")], ["Montant équipement", 19, (l) => Number(l.montant_equipement) || null, "euro"],
-        ["Inscription payée", 17, (l) => l.paye ? "Oui" : "Non"], ["Date de paiement", 17, champ("date_paiement"), "date"],
+        ["Inscription payée", 17, (l) => l.paye ? "Oui" : "Non"], ["Date de paiement", 17, champ("date_paiement"), "date"], ["Mode", 10, champ("mode")],
         ["Carte FBC", 11, (l) => l.carte ? "Oui" : "Non"], ["Prix carte", 12, (l) => nombre(l.carte_prix), "euro"],
         ["Carte payée", 14, (l) => !l.carte ? null : l.carte_payee === null ? "Non précisé" : l.carte_payee ? "Oui" : "Non"],
-        ["Date paiement carte", 19, champ("carte_date"), "date"],
+        ["Date paiement carte", 19, champ("carte_date"), "date"], ["Mode carte", 11, champ("carte_mode")],
       ], affiliations)],
       ["Tarifs", feuille([["Année", 8, champ("annee")], ["Cycliste", 12, (l) => nombre(l.cycliste), "euro"],
         ["Sympathisant", 14, (l) => nombre(l.sympathisant), "euro"], ["Carte FBC", 12, (l) => nombre(l.carte), "euro"]], t.data)],
@@ -119,6 +119,8 @@ const Export = (() => {
         ["Provenance", 16, (x) => x.pour_stock ? "Pour le stock" : x.du_stock ? "Stock du club" : "Fournisseur"], ["Échange", 24, (x) => x.taille_rendue ? `Taille ${x.taille_rendue} rendue` : null], ["Lot", 24, (x) => l.data.find((y) => y.id === x.lot_id)?.nom], ["Lot commandé le", 16, (x) => l.data.find((y) => y.id === x.lot_id)?.date_commande, "date"],
         ["Reçu", 7, champ("recu")], ["Reçu le", 12, champ("date_reception"), "date"], ["Distribué", 10, champ("livre")], ["Distribué le", 13, champ("date_livraison"), "date"],
         ["Payé", 12, (x) => nombre(x.montant_paye), "euro"], ["Reste à payer", 14, (x) => Number(x.prix) * x.quantite - Number(x.montant_paye), "euro"], ["Mode", 10, champ("mode")], ["Payé le", 12, champ("date_paiement"), "date"], ["Remarque", 30, champ("remarque")]], c.data)],
+      ["Paiements équipements", feuille([["Date", 12, champ("date_paiement"), "date"], ["Nom", 24, (x) => c.data.find((y) => y.id === x.commande_id)?.nom], ["Prénom", 18, (x) => c.data.find((y) => y.id === x.commande_id)?.prenom],
+        ["Article", 36, (x) => c.data.find((y) => y.id === x.commande_id)?.article], ["Montant", 12, (x) => nombre(x.montant), "euro"], ["Mode", 10, champ("mode")]], p.data)],
       ["Stock", feuille([["Article", 38, (x) => x.article.nom], ["Taille", 9, champ("taille")], ["En stock", 10, champ("dispo")], ["Commandé pour le stock", 23, champ("attendu")], ["Mis de côté pour des membres", 28, champ("reserve")]], Equipements.calculerStock(r.data, c.data, k.data))],
       ["Corrections du stock", feuille([["Date", 12, champ("date_mouvement"), "date"], ["Article", 38, (x) => r.data.find((y) => y.id === x.article_id)?.nom], ["Taille", 9, champ("taille")], ["Nombre", 9, champ("nombre")], ["Raison", 40, champ("motif")]], k.data)],
     ]);

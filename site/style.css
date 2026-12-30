@@ -141,8 +141,8 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 }
 
 /* Événements */
-.onglets { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: 1.2rem; }
-.onglets button { padding-inline: .3rem; }
+.onglets { display: grid; grid-template-columns: repeat(4, auto); gap: .4rem; margin-bottom: 1.2rem; }
+.onglets button { padding-inline: .2rem; font-size: .95rem; }
 .onglets button { font-weight: 600; }
 .onglets [aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: #fff; }
 .lignes { white-space: pre-line; margin: .4rem 0 1rem; overflow-wrap: anywhere; }
@@ -196,8 +196,6 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 
 /* Équipements */
 .onglets.sous [aria-pressed="true"] { background: #fff; color: var(--vert); border-width: 2px; }
-.onglets.sous { grid-template-columns: repeat(4, auto); }
-.onglets.sous button { font-size: .95rem; }
 .espace { margin: .6rem 0; }
 #lc-form :disabled { background: #eef1ef; color: #55605b; opacity: 1; }
 #vue-equipements [hidden], dialog [hidden] { display: none; }
@@ -214,3 +212,6 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .cases input[type="number"] { flex: none; width: 5rem; margin-left: auto; }
 .cases strong, .cases span span { display: block; overflow-wrap: anywhere; }
 .cases span span { color: #55605b; font-size: .95rem; }
+
+/* Petit écran : les quatre onglets principaux sur deux lignes */
+@media (max-width: 430px) { .onglets:not(.sous) { grid-template-columns: 1fr 1fr; } }
