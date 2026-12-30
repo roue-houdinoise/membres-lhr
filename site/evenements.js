@@ -469,12 +469,13 @@ const Evenements = (() => {
 
   // ---------- Navigation et boutons ----------
   function vue(nom) {
-    for (const v of ["membres", "evenements", "equipements"]) {
+    for (const v of ["membres", "evenements", "equipements", "caisse"]) {
       $("vue-" + v).hidden = v !== nom;
       $("onglet-" + v).setAttribute("aria-pressed", String(v === nom));
     }
     if (nom === "evenements") charger();
     if (nom === "equipements") Equipements.charger();
+    if (nom === "caisse") Caisse.charger();
   }
   const paiementDuJour = (ch, apres) => () => { if (ch.paye.value === "oui" && !ch.date_paiement.value) ch.date_paiement.value = aujourdhui(); apres(); };
   const annulable = (dialogue, bouton, quitter) => {
@@ -485,6 +486,7 @@ const Evenements = (() => {
   $("onglet-membres").addEventListener("click", () => vue("membres"));
   $("onglet-evenements").addEventListener("click", () => vue("evenements"));
   $("onglet-equipements").addEventListener("click", () => vue("equipements"));
+  $("onglet-caisse").addEventListener("click", () => vue("caisse"));
   $("ev-nouveau").addEventListener("click", () => ouvrirEvenement(null));
   $("ev-retour").addEventListener("click", () => { courant = null; $("ev-info").textContent = ""; dessiner(); });
   $("ev-modifier").addEventListener("click", () => ouvrirEvenement(courant));
