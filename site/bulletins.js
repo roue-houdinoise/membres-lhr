@@ -5,10 +5,12 @@ const Bulletins = (() => {
   const { euros, dateFr, element, messageErreur, lireTout, quitterSansEnregistrer, imprimer: lancerImpression } = Outils;
   const CLES = ["titre", "paiement", "note", "lettre"];
   const form = $("textes-form"), ch = form.elements;
-  let textes = {}, choix = null, depart = "";
+  let textes = {}, reglages = {}, choix = null, depart = "";
 
   async function charger() {
-    const { data, error } = await lireTout("textes", "cle");
+    const [{ data, error }, r] = await Promise.all([lireTout("textes", "cle"), lireTout("reglages", "cle")]);
+    // Sans les données du compte, le bulletin s'imprime simplement sans code QR
+    reglages = r.error ? {} : Object.fromEntries(r.data.map((x) => [x.cle, x.contenu]));
     if (!error) textes = Object.fromEntries(data.map((t) => [t.cle, t.contenu]));
     return error;
   }
@@ -59,7 +61,17 @@ const Bulletins = (() => {
 
     const recu = element("div");
     recu.append(champ("Reçu la somme de", "                    €"), champ("Le", "        /        /"), champ("Signature et cachet", ""));
-    p.append(table, bloc("cadre deux bas", recu, element("div", remplir("paiement", annee), "texte")));
+    const payer = element("div", "", "payer");
+    payer.append(element("div", remplir("paiement", annee), "texte"));
+    if (reglages.iban && reglages.beneficiaire) {
+      const code = Demandes.codeCotisation(annee, m.id), aide = element("div"), sansAccent = (t) => t.normalize("NFD").replace(/[^\x20-\x7e]/g, "");
+      aide.append(element("p", "Scannez avec l'application de votre banque et tapez le montant."), element("p", "Communication :"), element("strong", code));
+      payer.append(bloc("payer-qr", Demandes.qrSansMontant(reglages, `${code} ${sansAccent(`${m.nom} ${m.prenom}`)}`.slice(0, 140)), aide));
+    }
+    p.append(table, bloc("cadre deux bas", recu, payer));
+    const confirme = element("div");
+    confirme.append(element("p", "J'ai vérifié mes coordonnées et corrigé celles qui ne sont pas exactes."), champ("Date", "        /        /"), champ("Signature du membre", ""));
+    p.append(bloc("cadre signature", confirme));
     const note = remplir("note", annee);
     if (note) p.append(element("p", note, "texte"));
     return p;
@@ -158,7 +170,7 @@ const Bulletins = (() => {
     // Phrase de paiement, reprise sur le bon de commande d'équipements
     paiement: async () => { if (!("paiement" in textes)) await charger(); return remplir("paiement", new Date().getFullYear()); },
     vider: () => {
-      textes = {}; choix = null; form.reset(); $("impression").replaceChildren();
+      textes = {}; reglages = {}; choix = null; form.reset(); $("impression").replaceChildren();
       for (const id of ["textes", "bulletins"]) if ($(id).open) $(id).close();
     },
   };

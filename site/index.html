@@ -127,6 +127,14 @@
 
     <div id="vue-caisse" hidden>
       <p id="ca-info" class="info" role="status"></p>
+      <h2>Noter un paiement reçu</h2>
+      <p class="aide">Tapez un nom, ou la communication lue sur l'extrait de compte (exemple : SOUPER-0042).</p>
+      <label for="ca-communication">Nom ou communication</label>
+      <input id="ca-communication" type="search" autocomplete="off" maxlength="60">
+      <label for="ca-date-virement">Date du paiement</label>
+      <input id="ca-date-virement" type="date" min="2000-01-01">
+      <p id="ca-virement-info" class="info" role="status"></p>
+      <ul id="ca-virements" class="cartes"></ul>
       <div class="barre"><h2>Caisse du jour</h2></div>
       <label for="ca-date">Date</label>
       <input id="ca-date" type="date" min="2000-01-01">
@@ -138,14 +146,6 @@
       <button type="button" id="ca-imprimer" class="espace">Imprimer la caisse du jour</button>
       <div id="ca-listes"></div>
       <p id="ca-vide" class="aide"></p>
-      <h3>Noter un virement reçu</h3>
-      <p class="aide">Tapez la communication lue sur l'extrait de compte, par exemple SOUPER-0042. Le nom convient aussi.</p>
-      <label for="ca-communication">Communication ou nom</label>
-      <input id="ca-communication" type="search" autocomplete="off" maxlength="60">
-      <label for="ca-date-virement">Date du virement</label>
-      <input id="ca-date-virement" type="date" min="2000-01-01">
-      <p id="ca-virement-info" class="info" role="status"></p>
-      <ul id="ca-virements" class="cartes"></ul>
     </div>
     <div id="vue-equipements" hidden>
       <p id="eq-info" class="info" role="status"></p>

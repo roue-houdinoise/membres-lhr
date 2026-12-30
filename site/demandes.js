@@ -161,8 +161,13 @@ const Demandes = (() => {
   $("dp-fermer").addEventListener("click", fermer);
   $("dp-dialogue").addEventListener("cancel", (e) => { e.preventDefault(); fermer(); });
 
+  // Communication des cotisations : année et numéro de fiche
+  const codeCotisation = (annee, id) => `COTIS-${annee}-${String(id).padStart(4, "0")}`;
+  // Virement sans montant : le membre le tape lui-même
+  const qrSansMontant = (r, communication) => dessinerQr(["BCD", "002", "1", "SCT", "", r.beneficiaire, r.iban, "", "", "", communication].join("\n"));
+
   return {
-    ouvrir,
+    ouvrir, codeCotisation, qrSansMontant,
     vider: () => { tour++; occupe = false; cible = infos = null; dossiers = []; $("dp-liste").replaceChildren(); $("dp-form").reset(); for (const id of ["dp-titre", "dp-resume", "dp-info", "dp-erreur"]) $(id).textContent = ""; if ($("dp-dialogue").open) $("dp-dialogue").close(); },
   };
 })();

@@ -32,3 +32,4 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Manuel des responsables envoyé le 29/12/2026
 - Mode de paiement des cotisations et caisse du jour : validés et en ligne le 30/12/2026
 - Demandes de paiement par e-mail avec code QR (repas et équipements) : en test depuis le 30/12/2026. Reste à faire : mot de passe d'application Yahoo dans Supabase (secret MAIL_MOT_DE_PASSE), puis un essai réel
+- Ajouté au même test le 30/12/2026 : paiements reçus (liquide ou banque) notés depuis la caisse pour tout, code QR et signature du membre sur le bulletin
