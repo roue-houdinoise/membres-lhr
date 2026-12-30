@@ -30,5 +30,5 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Stock d'équipements : validé et en ligne le 29/12/2026. Protections de la base vérifiées. Données d'essai effacées
 - Blocage des commandes après l'envoi du lot et échange de taille : validés et en ligne le 29/12/2026
 - Manuel des responsables envoyé le 29/12/2026
-- Mode de paiement des cotisations et caisse du jour : en test depuis le 30/12/2026
+- Mode de paiement des cotisations et caisse du jour : validés et en ligne le 30/12/2026
 - Étape suivante prévue : e-mails de demande de paiement (repas et équipements) avec code QR, dès que le club a son adresse Gmail
