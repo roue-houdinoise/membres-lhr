@@ -47,7 +47,7 @@ const Listes = (() => {
   }
 
   const lancer = (ev, titre, p) => { $("impression").replaceChildren(p); imprimer(`${ev.nom} - ${titre}`); };
-  const paiement = (i) => i.montant === 0 ? "Gratuit" : i.paye ? (i.mode === "banque" ? "Banque" : i.mode === "liquide" ? "Liquide" : "Payé") : "À payer";
+  const paiement = (i) => i.montant === 0 ? "Gratuit" : i.paye ? (i.mode === "banque" ? "Banque" : i.mode === "liquide" ? "Liquide" : "Payé") : i.verse ? `Acompte ${euros(i.verse)}` : "À payer";
   const prix = (i) => i.montant === null ? "à fixer" : euros(i.montant);
 
   function compter(liste, cle, noms, vide) {
@@ -59,14 +59,14 @@ const Listes = (() => {
   function reservations(ev, toutes) {
     const inscrits = toutes.filter((i) => !i.attente);
     const avecMenu = ev.menus.length > 0, souper = ev.type === "souper";
-    const recu = somme(inscrits.filter((i) => i.paye));
+    const recu = inscrits.reduce((s, i) => s + (i.paye ? Number(i.montant ?? 0) : i.verse), 0), reste = inscrits.reduce((s, i) => s + (i.reste ?? 0), 0);
     const bilan = element("div", "", "bilan");
     const total = { cellules: [souper ? "Total des repas" : "Total des places réservées", inscrits.length], classe: "gras" };
     if (avecMenu) bilan.append(tableau([["Repas", 66], ["Nombre", 34, "droite"]], [...compter(inscrits, "menu", ev.menus, "Menu à choisir"), total]));
     bilan.append(tableau([["Tarif", 66], ["Nombre", 34, "droite"]], [...compter(inscrits, "tarif", ev.tarifs.map((t) => t.nom), "Non précisé"),
       ...(avecMenu ? [] : [total]), ...(ev.places ? [{ cellules: ["Places libres", Math.max(0, ev.places - inscrits.length)] }] : [])]),
     tableau([["Paiements", 60], ["Montant", 40, "droite"]], [{ cellules: ["Attendu", euros(somme(inscrits))] }, { cellules: ["Reçu", euros(recu)] },
-      { cellules: ["Reste à payer", euros(somme(inscrits) - recu)], classe: "gras" }]));
+      { cellules: ["Reste à payer", euros(reste)], classe: "gras" }]));
     let n = 0;
     const colonnes = [["N°", 6], ["Nom et prénom", avecMenu ? 32 : 40], ["Groupe", 9], ...(avecMenu ? [["Repas", 17]] : []), ["Tarif", avecMenu ? 14 : 20], ["Prix", 9, "droite"], ["Payé", avecMenu ? 13 : 16]];
     const rangees = groupes(inscrits, toutes).flatMap(({ tete, personnes }) => personnes.map((i) => ({
@@ -84,15 +84,16 @@ const Listes = (() => {
         liste.map((i, k) => ({ cellules: [k + 1, nom(i), i.tarif, telephone(i), i.remarque] })))));
   }
 
-  const impayes = (toutes) => toutes.filter((i) => !i.attente && !i.paye && i.montant !== 0);
+  const impayes = (toutes) => toutes.filter((i) => !i.attente && !i.paye && i.reste !== 0);
 
   // Une ligne par réservation : on réclame le total à la personne principale
   function aPayer(ev, toutes) {
     const liste = impayes(toutes);
+    const du = (l) => l.reduce((s, i) => s + (i.reste ?? 0), 0);
     const rangees = groupes(liste, toutes).map(({ tete, personnes }, k) => ({ cellules: [k + 1, nom(tete), telephone(tete), tete.groupe,
       personnes.length === 1 && personnes[0] === tete ? "1 personne" : `${pluriel(personnes.length, "personne")} : ${personnes.map(nom).join(", ")}`,
-      personnes.some((i) => i.montant === null) ? "prix à fixer" : euros(somme(personnes)), ""] }));
-    rangees.push({ cellules: ["", "Total", "", "", pluriel(liste.length, "personne"), euros(somme(liste)), ""], classe: "gras" });
+      personnes.some((i) => i.montant === null) ? "prix à fixer" : euros(du(personnes)), ""] }));
+    rangees.push({ cellules: ["", "Total", "", "", pluriel(liste.length, "personne"), euros(du(liste)), ""], classe: "gras" });
     lancer(ev, "à payer", page(ev, "Liste à payer", element("p", `Situation au ${dateFr(aujourdhui())}.`),
       tableau([["N°", 6], ["Réservation au nom de", 25], ["Téléphone", 15], ["Groupe", 9], ["Reste à payer pour", 25], ["Montant", 11, "droite"], ["Reçu", 9]], rangees)));
   }

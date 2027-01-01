@@ -76,10 +76,11 @@ const Export = (() => {
 
   // Renvoie le nombre de membres exportés, ou l'erreur
   async function telecharger() {
-    const [m, a, t, e, i, l, c, r, k, p] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
-      Outils.lireTout("evenements"), Outils.lireTout("inscriptions"), Outils.lireTout("lots"), Outils.lireTout("commandes"), Outils.lireTout("articles"), Outils.lireTout("stock_mouvements"), Outils.lireTout("paiements_commandes")]);
-    const error = m.error || a.error || t.error || e.error || i.error || l.error || c.error || r.error || k.error || p.error;
+    const [m, a, t, e, i, l, c, r, k, p, q] = await Promise.all([Outils.lireTout("membres"), Outils.lireTout("affiliations"), Outils.lireTout("tarifs", "annee"),
+      Outils.lireTout("evenements"), Outils.lireTout("inscriptions"), Outils.lireTout("lots"), Outils.lireTout("commandes"), Outils.lireTout("articles"), Outils.lireTout("stock_mouvements"), Outils.lireTout("paiements_commandes"), Outils.lireTout("acomptes")]);
+    const error = m.error || a.error || t.error || e.error || i.error || l.error || c.error || r.error || k.error || p.error || q.error;
     if (error) return { error };
+    Outils.joindreAcomptes(i.data, q.data);
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
     const membres = m.data.sort((x, y) => ordre.compare(x.nom, y.nom) || ordre.compare(x.prenom, y.prenom));
     const rang = new Map(membres.map((x, i) => [x.id, i]));
@@ -113,7 +114,9 @@ const Export = (() => {
         ["Nom", 24, champ("nom")], ["Prénom", 18, champ("prenom")], ["Vient avec", 28, (l) => { const g = i.data.filter((x) => x.reservation === l.reservation), p = g.find((x) => x.membre_id) ?? g[0]; return p === l ? null : [p.nom, p.prenom].filter(Boolean).join(" "); }],
         ["Groupe", 9, champ("groupe")], ["Tarif", 26, champ("tarif")], ["Montant", 12, (l) => nombre(l.montant), "euro"], ["Menu", 16, champ("menu")],
         ["Liste d'attente", 14, (l) => l.attente ? "Oui" : "Non"], ["Payé", 9, (l) => l.montant === 0 ? "Gratuit" : l.paye ? "Oui" : "Non"], ["Mode", 10, champ("mode")],
-        ["Date de paiement", 17, champ("date_paiement"), "date"], ["Remarque", 30, champ("remarque")]], i.data)],
+        ["Date de paiement", 17, champ("date_paiement"), "date"], ["Acomptes", 12, (l) => l.verse || null, "euro"], ["Reste à payer", 14, (l) => l.attente ? null : l.reste, "euro"], ["Remarque", 30, champ("remarque")]], i.data)],
+      ["Acomptes", feuille([["Date", 12, champ("date_paiement"), "date"], ["Nom", 24, (x) => i.data.find((y) => y.id === x.inscription_id)?.nom], ["Prénom", 18, (x) => i.data.find((y) => y.id === x.inscription_id)?.prenom],
+        ["Événement", 28, (x) => e.data.find((y) => y.id === i.data.find((z) => z.id === x.inscription_id)?.evenement_id)?.nom], ["Montant", 12, (x) => nombre(x.montant), "euro"], ["Mode", 10, champ("mode")]], q.data)],
       ["Équipements", feuille([["N° membre", 11, champ("membre_id")], ["Nom", 24, champ("nom")], ["Prénom", 18, champ("prenom")], ["Commandé le", 13, champ("date_commande"), "date"],
         ["Article", 36, champ("article")], ["Taille", 9, champ("taille")], ["Quantité", 10, champ("quantite")], ["Prix unitaire", 13, (x) => nombre(x.prix), "euro"], ["Total", 12, (x) => Number(x.prix) * x.quantite, "euro"],
         ["Provenance", 16, (x) => x.pour_stock ? "Pour le stock" : x.du_stock ? "Stock du club" : "Fournisseur"], ["Échange", 24, (x) => x.taille_rendue ? `Taille ${x.taille_rendue} rendue` : null], ["Lot", 24, (x) => l.data.find((y) => y.id === x.lot_id)?.nom], ["Lot commandé le", 16, (x) => l.data.find((y) => y.id === x.lot_id)?.date_commande, "date"],

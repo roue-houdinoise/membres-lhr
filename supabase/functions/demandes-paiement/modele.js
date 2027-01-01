@@ -8,16 +8,18 @@ export const emailValide = (e) => typeof e === "string" && e.length <= 200 && /^
 export const communication = (type, id) => `${{ souper: "SOUPER", car: "CAR", equipement: "EQUIP" }[type]}-${String(id).padStart(4, "0")}`;
 
 // Une demande par réservation ayant encore quelque chose à payer
-export function dossiersEvenement(ev, inscriptions, membres) {
+export function dossiersEvenement(ev, inscriptions, membres, acomptes = []) {
+  const verse = (i) => arrondi(acomptes.filter((a) => a.inscription_id === i.id).reduce((s, a) => s + Number(a.montant), 0));
+  const reste = (i) => i.montant === null ? null : Math.max(0, arrondi(Number(i.montant) - verse(i)));
   const groupes = new Map();
   for (const i of [...inscriptions].sort((a, b) => a.id - b.id)) if (!i.attente) groupes.set(i.reservation, [...(groupes.get(i.reservation) ?? []), i]);
   return [...groupes.entries()].map(([reservation, g]) => {
-    const p = g.find((i) => i.membre_id) ?? g[0], dus = g.filter((i) => !i.paye && (i.montant === null || Number(i.montant) > 0)), m = membres.find((x) => x.id === p.membre_id);
+    const p = g.find((i) => i.membre_id) ?? g[0], dus = g.filter((i) => !i.paye && reste(i) !== 0), m = membres.find((x) => x.id === p.membre_id);
     const sansPrix = g.some((i) => !i.paye && i.montant === null);
     return {
       type: ev.type, reservation, membre_id: null, nom: nom(p), tri: `${p.nom} ${p.prenom ?? ""}`, email: m?.email ?? null, objet: ev.nom, date: ev.date,
-      lignes: dus.map((i) => ({ texte: [nom(i), i.tarif, i.menu].filter(Boolean).join(", "), montant: i.montant === null ? null : Number(i.montant) })),
-      montant: sansPrix ? null : arrondi(dus.reduce((s, i) => s + Number(i.montant), 0)), du: dus.length > 0,
+      lignes: dus.map((i) => ({ texte: [nom(i), i.tarif, i.menu].filter(Boolean).join(", ") + (verse(i) ? ` (déjà payé : ${euros(verse(i))})` : ""), montant: reste(i) })),
+      montant: sansPrix ? null : arrondi(dus.reduce((s, i) => s + reste(i), 0)), du: dus.length > 0,
     };
   }).filter((d) => d.du);
 }

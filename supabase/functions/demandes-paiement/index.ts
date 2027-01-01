@@ -50,7 +50,7 @@ async function traiter(req: Request) {
   if (demande.evenement_id) {
     const [ev] = await lire(sb.from("evenements").select("*").eq("id", Number(demande.evenement_id)));
     if (!ev) throw new Erreur(404, "Cet événement n'existe plus.");
-    dossiers = dossiersEvenement(ev, await tout(() => sb.from("inscriptions").select("*").eq("evenement_id", ev.id)), membres);
+    dossiers = dossiersEvenement(ev, await tout(() => sb.from("inscriptions").select("*").eq("evenement_id", ev.id)), membres, await tout(() => sb.from("acomptes").select("id, inscription_id, montant")));
   } else dossiers = dossiersEquipement(await tout(() => sb.from("commandes").select("*")), membres);
 
   // Chaque dossier reçoit un numéro, une fois pour toutes

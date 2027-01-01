@@ -2,7 +2,7 @@
 // Événements du club (soupers, voyages en car) et inscriptions
 const Evenements = (() => {
   const $ = (id) => document.getElementById(id);
-  const { simple, euros, versTexte, montant, dateFr, aujourdhui, element, messageErreur, lireTout, demander, quitterSansEnregistrer } = Outils;
+  const { simple, euros, arrondi, joindreAcomptes, versTexte, montant, dateFr, aujourdhui, element, messageErreur, lireTout, demander, quitterSansEnregistrer } = Outils;
   const TYPES = { souper: "Souper", car: "Voyage en car" };
   const MODES = { liquide: "liquide", banque: "banque" };
   const TARIFS = {
@@ -43,12 +43,12 @@ const Evenements = (() => {
   async function charger() {
     const ceTour = ++tour;
     if (!evenements.length) $("ev-info").textContent = $("ev-info").textContent || "Chargement des événements…";
-    const [e, i] = await Promise.all([lireTout("evenements"), lireTout("inscriptions")]);
+    const [e, i, a] = await Promise.all([lireTout("evenements"), lireTout("inscriptions"), lireTout("acomptes")]);
     if (ceTour !== tour) return false;
-    const erreur = e.error || i.error;
+    const erreur = e.error || i.error || a.error;
     if (erreur) { $("ev-info").textContent = messageErreur(erreur); return false; }
     if ($("ev-info").textContent.startsWith("Chargement")) $("ev-info").textContent = "";
-    evenements = e.data; inscriptions = i.data;
+    evenements = e.data; inscriptions = joindreAcomptes(i.data, a.data);
     if (courant) courant = evenements.find((x) => x.id === courant.id) ?? null;
     dessiner();
     return true;
@@ -85,6 +85,7 @@ const Evenements = (() => {
     if (i.attente) return ["Liste d'attente", ""];
     if (i.montant === 0) return ["Gratuit", "paye"];
     if (i.paye) return [`Payé${i.mode ? ` (${MODES[i.mode]})` : ""}${i.date_paiement ? ` le ${dateFr(i.date_paiement)}` : ""}`, "paye"];
+    if (i.verse) return [`Acompte reçu : ${euros(i.verse)}${i.reste === null ? "" : `, reste ${euros(i.reste)}`}`, "apayer"];
     return ["À payer", "apayer"];
   }
 
@@ -96,9 +97,11 @@ const Evenements = (() => {
       ev.date_limite && `Inscriptions jusqu'au ${dateFr(ev.date_limite)}${ev.date_limite < aujourdhui() ? " (date dépassée)" : ""}`, ev.infos].filter(Boolean).join("\n");
     const libres = ev.places ? ev.places - inscrits.length : null;
     $("ev-compteurs").replaceChildren(compteur(ev.type === "souper" ? "Repas" : "Inscrits", inscrits.length), compteur("Places libres", libres ?? "–"), compteur("En attente", attente.length));
-    const payes = inscrits.filter((i) => i.paye), par = (mode) => euros(somme(payes.filter((i) => i.mode === mode)));
-    const sansMode = somme(payes.filter((i) => !i.mode));
-    $("ev-argent").replaceChildren(compteur("Attendu", euros(somme(inscrits))), compteur("Reste à payer", euros(somme(inscrits.filter((i) => !i.paye)))),
+    // Le dernier paiement d'une personne est ce qui restait après ses acomptes
+    const recus = inscrits.flatMap((i) => [...i.acomptes, ...(i.paye ? [{ mode: i.mode, montant: Math.max(0, Number(i.montant ?? 0) - i.verse) }] : [])]);
+    const par = (mode) => euros(somme(recus.filter((r) => r.mode === mode)));
+    const sansMode = somme(recus.filter((r) => !r.mode));
+    $("ev-argent").replaceChildren(compteur("Attendu", euros(somme(inscrits))), compteur("Reste à payer", euros(inscrits.reduce((s, i) => s + (i.reste ?? 0), 0))),
       compteur("Reçu en liquide", par("liquide")), compteur("Reçu par banque", par("banque")), sansMode ? compteur("Reçu, mode non précisé", euros(sansMode)) : "");
     const compter = (cle, vide) => [...inscrits.reduce((m, i) => m.set(i[cle] || vide, (m.get(i[cle] || vide) ?? 0) + 1), new Map())]
       .sort((a, b) => a[0].localeCompare(b[0], "fr")).map(([k, n]) => `${k} : ${n}`).join(" · ");
@@ -119,7 +122,7 @@ const Evenements = (() => {
     const q = simple($("ev-recherche").value), f = $("ev-filtre").value;
     const tete = new Map(toutes.map((i) => [i.id, principale(i)]));
     const vus = toutes.filter((i) => (simple(nomComplet(i)).includes(q) || simple(nomComplet(tete.get(i.id))).includes(q)) &&
-      (!f || (f === "attente" ? i.attente : !i.attente && (f === "paye" ? i.paye : !i.paye && i.montant !== 0))));
+      (!f || (f === "attente" ? i.attente : !i.attente && (f === "paye" ? i.paye : !i.paye && i.reste !== 0))));
     const ordre = new Intl.Collator("fr", { sensitivity: "base" });
     // Les accompagnants suivent la personne avec qui ils viennent
     vus.sort((a, b) => {
@@ -376,12 +379,12 @@ const Evenements = (() => {
   const fi = $("in-form"), ci = fi.elements;
   let inOuverte = null, inDepart = "";
   const photoIn = () => JSON.stringify([...new FormData(fi)]);
-  const compagnons = (i) => de(courant).filter((x) => x.reservation === i.reservation && x.id !== i.id && !x.attente && x.montant !== 0 && !x.paye);
+  const compagnons = (i) => de(courant).filter((x) => x.reservation === i.reservation && x.id !== i.id && !x.attente && x.reste !== 0 && !x.paye);
 
   function ouvrirInscription(i) {
     const ev = courant;
     inOuverte = i;
-    $("in-demande").hidden = i.attente || !ensemble(i).some((x) => !x.attente && !x.paye && x.montant !== 0);
+    $("in-demande").hidden = i.attente || !ensemble(i).some((x) => !x.attente && !x.paye && x.reste !== 0);
     fi.reset();
     const remplir = (c, options, valeur) => { const s = choix(options, valeur, ""); ci[c].replaceChildren(...s.children); ci[c].value = valeur ?? ""; };
     remplir("tarif", optionsTarif(ev), i.tarif);
@@ -406,10 +409,30 @@ const Evenements = (() => {
     const n = compagnons(i).length;
     $("in-tous-texte").textContent = `Noter ce paiement aussi pour ${n > 1 ? `les ${n} autres personnes inscrites` : "l'autre personne inscrite"} en même temps`;
     $("in-erreur").textContent = "";
+    $("in-acomptes").hidden = !i.acomptes.length;
+    $("in-acomptes-liste").replaceChildren(...i.acomptes.map((a) => {
+      const li = element("li");
+      li.append(element("span", `${euros(a.montant)} ${a.mode === "banque" ? "par banque" : "en liquide"} le ${dateFr(a.date_paiement)}`), bouton("Effacer", () => effacerAcompte(i, a), "discret"));
+      return li;
+    }));
+    $("in-reste").textContent = i.paye ? "Le reste est payé." : i.reste === null ? "Le prix n'est pas encore fixé." : `Reste à payer : ${euros(i.reste)}. Choisissez « Payé » quand ce reste est reçu.`;
     montrerIn();
     inDepart = photoIn();
     $("in-dialogue").showModal();
     $("in-dialogue").scrollTop = 0;
+  }
+
+  async function effacerAcompte(i, a) {
+    if (photoIn() !== inDepart && !(await quitterSansEnregistrer())) return;
+    if (!(await demander("Effacer cet acompte ?", `${euros(a.montant)} reçus le ${dateFr(a.date_paiement)} ne seront plus comptés, ni ici ni dans la caisse. Pensez à rembourser la personne si l'argent a bien été reçu.`, "Effacer", "Garder", true))) return;
+    occupeIn(true);
+    const { error } = await db.from("acomptes").delete().eq("id", a.id);
+    occupeIn(false);
+    if (!$("in-dialogue").open) return;
+    if (error) { $("in-erreur").textContent = messageErreur(error); return; }
+    $("in-dialogue").close();
+    $("ev-info").textContent = `${nomComplet(i)} : acompte de ${euros(a.montant)} effacé.`;
+    charger();
   }
 
   function montrerIn() {
@@ -432,6 +455,7 @@ const Evenements = (() => {
     const i = inOuverte, prix = montant(ci.montant.value), attente = ci.attente.value === "oui";
     if (!ci.nom.value.trim()) return erreur(ci.nom, "Indiquez le nom.");
     if (Number.isNaN(prix)) return erreur(ci.montant, "Le montant n'est pas valide. Exemple : 25 ou 25,50.");
+    if (attente && i.verse) return erreur(ci.attente, "Un acompte est noté pour cette personne. Effacez-le d'abord, après l'avoir remboursé.");
     const paiement = attente ? { paye: false, mode: null, date_paiement: null } : verifierPaiement(ci, erreur);
     if (!paiement) return;
     if (attente && i.paye && !(await demander("Paiement déjà noté", "En liste d'attente, le paiement noté sera effacé. Pensez à rembourser la personne si nécessaire.", "Mettre en attente", "Revenir", true))) return;
@@ -459,7 +483,7 @@ const Evenements = (() => {
 
   async function supprimerInscription() {
     const i = inOuverte;
-    if (!(await demander(`Désinscrire ${nomComplet(i)} ?`, `Son inscription sera effacée${i.paye ? ", ainsi que le paiement noté. Pensez à rembourser la personne si nécessaire" : ""}.`, "Désinscrire", "Garder l'inscription", true))) return;
+    if (!(await demander(`Désinscrire ${nomComplet(i)} ?`, `Son inscription sera effacée${i.paye || i.verse ? ", ainsi que le paiement noté. Pensez à rembourser la personne si nécessaire" : ""}.`, "Désinscrire", "Garder l'inscription", true))) return;
     occupeIn(true);
     const { error } = await db.from("inscriptions").delete().eq("id", i.id);
     occupeIn(false);
