@@ -163,6 +163,7 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .ligne-tarif { display: grid; grid-template-columns: 1fr 6rem 46px; gap: .5rem; margin-bottom: .5rem; }
 .ligne-tarif button { padding: 0; }
+.ligne-tarif.titres { margin-bottom: .2rem; color: #55605b; font-size: .95rem; }
 #aj-resultats, .resultats { display: grid; gap: .3rem; margin: .5rem 0; }
 #aj-resultats button, .resultats button { text-align: left; }
 .personne { display: grid; gap: .5rem; margin-top: .7rem; padding: .8rem; background: var(--fond); border-radius: 10px; }

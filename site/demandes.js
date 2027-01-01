@@ -46,7 +46,7 @@ const Demandes = (() => {
     const li = element("li"), lab = element("label"), k = element("input"), t = element("span");
     k.type = "checkbox"; k.value = d.id; k.checked = coche && d.montant !== null; k.disabled = d.montant === null;
     t.append(element("strong", `${d.nom} : ${d.montant === null ? "prix pas encore fixé" : euros(d.montant)}`),
-      element("span", `${d.communication}${d.fiche ? ` · ${d.email}` : ""}`),
+      element("span", d.montant === null ? "Indiquez d'abord le prix : bouton « Modifier » de l'événement, puis « Tarifs »." : `${d.communication}${d.fiche ? ` · ${d.email}` : ""}`),
       element("span", d.dernier_envoi ? `Dernier e-mail le ${dateFr(d.dernier_envoi.slice(0, 10))} (${d.nb_envois} envoi${s(d.nb_envois)})` : "Pas encore d'e-mail envoyé"));
     lab.append(k, t); li.append(lab);
     if (!d.fiche) {

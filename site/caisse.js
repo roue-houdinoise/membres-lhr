@@ -94,6 +94,7 @@ const Caisse = (() => {
     const { data, error } = await x.payer(d.value, mode);
     const rien = !error && (Array.isArray(data) ? !data.length : !data);
     if (!error && !rien) $("ca-communication").value = "";
+    Membres.charger();
     await charger();
     $("ca-virement-info").textContent = error ? messageErreur(error) : rien ? "Ce paiement vient d'être noté par un autre responsable." : `${x.nom} : ${euros(x.montant)} notés ${comment}.`;
   }
