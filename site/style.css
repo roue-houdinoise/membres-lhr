@@ -154,6 +154,10 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 .onglets button { font-weight: 600; }
 .onglets [aria-pressed="true"] { background: var(--vert); border-color: var(--vert); color: #fff; }
 .lignes { white-space: pre-line; margin: .4rem 0 1rem; overflow-wrap: anywhere; }
+#question-texte { white-space: pre-line; }
+#in-acomptes-liste .discret { width: auto; margin-left: auto; }
+.cartes .cases + label { margin-top: .6rem; }
+.cartes label + .deux-boutons { margin-top: .5rem; }
 #ev-details { margin: 1rem 0; }
 #vue-evenements h2 { overflow-wrap: anywhere; }
 #ev-detail > h2 { margin-top: 1rem; }

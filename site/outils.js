@@ -5,6 +5,7 @@ const Outils = (() => {
   const simple = (t) => String(t ?? "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
   const chiffres = (t) => String(t ?? "").replace(/\D/g, "");
   const euros = (n) => new Intl.NumberFormat("fr-BE", { style: "currency", currency: "EUR" }).format(n);
+  const arrondi = (n) => Math.round(n * 100) / 100;
   const dateFr = (d) => d.split("-").reverse().join("/");
   const aujourdhui = () => new Date().toLocaleDateString("sv-SE");
 
@@ -32,6 +33,16 @@ const Outils = (() => {
       tout.push(...data);
       if (data.length < 1000) return { data: tout };
     }
+  }
+
+  // Ajoute à chaque inscription ses acomptes, le total déjà versé et ce qui reste à payer (vide si le prix n'est pas fixé)
+  function joindreAcomptes(inscriptions, acomptes) {
+    for (const i of inscriptions) {
+      i.acomptes = acomptes.filter((a) => a.inscription_id === i.id);
+      i.verse = arrondi(i.acomptes.reduce((s, a) => s + Number(a.montant), 0));
+      i.reste = i.paye ? 0 : i.montant === null ? null : Math.max(0, arrondi(Number(i.montant) - i.verse));
+    }
+    return inscriptions;
   }
 
   // Pose une question et attend la réponse (vrai = oui)
@@ -67,5 +78,5 @@ const Outils = (() => {
     return e;
   }
 
-  return { simple, chiffres, euros, versTexte, montant, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, imprimer, element };
+  return { simple, chiffres, euros, arrondi, joindreAcomptes, versTexte, montant, dateFr, aujourdhui, messageErreur, lireTout, demander, quitterSansEnregistrer, imprimer, element };
 })();

@@ -498,6 +498,11 @@
       <div><label for="in-mode">Mode de paiement</label><select id="in-mode" name="mode"><option value="">À choisir</option><option value="liquide">Liquide</option><option value="banque">Banque</option></select></div>
       <div><label for="in-date">Date du paiement</label><input id="in-date" name="date_paiement" type="date" min="2000-01-01"></div>
       </div>
+      <div id="in-acomptes" class="large" hidden>
+        <strong>Acomptes reçus</strong>
+        <ul id="in-acomptes-liste" class="cases"></ul>
+        <p id="in-reste" class="aide"></p>
+      </div>
       <div id="in-tous" class="case large"><input id="in-tous-case" name="tous" type="checkbox"><label for="in-tous-case" id="in-tous-texte"></label></div>
     </fieldset>
     <label for="in-remarque">Remarque</label>
