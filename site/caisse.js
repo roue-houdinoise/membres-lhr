@@ -77,7 +77,7 @@ const Caisse = (() => {
     const q = simple($("ca-communication").value), compact = q.replace(/[^a-z0-9]/g, ""), mots = q.split(" ").filter(Boolean);
     const vus = q ? attendus.filter((x) => (x.code && compact.includes(simple(x.code).replace(/-/g, ""))) || mots.every((m) => simple(`${x.code} ${x.noms}`).includes(m))) : [];
     $("ca-virements").replaceChildren(...vus.slice(0, 10).map((x) => {
-      const li = element("li"), d = element("div"), choix = element("div", "", "deux-boutons"), cases = element("ul", "", "cases"), etiquette = element("label", "Montant reçu (€)"), recu = element("input");
+      const li = element("li"), d = element("div"), choix = element("div", "", "deux-boutons"), cases = element("ul", "", "cases"), etiquette = element("label", "Montant à encaisser (€)"), recu = element("input");
       recu.inputMode = "decimal"; recu.maxLength = 12; recu.autocomplete = "off"; recu.value = versTexte(x.montant);
       etiquette.append(recu);
       const choisies = () => x.lignes?.length > 1 ? x.lignes.filter((_, k) => cases.querySelectorAll("input")[k].checked) : x.lignes;
@@ -115,7 +115,7 @@ const Caisse = (() => {
     const d = $("ca-date-virement"), recu = lireMontant(champ.value);
     if (!d.value || !d.validity.valid || d.value > aujourdhui()) { info("Indiquez la date du paiement (pas dans le futur)."); d.focus(); return; }
     if (lignes && !lignes.length) { info("Cochez au moins une ligne."); return; }
-    if (!recu) { info("Indiquez le montant reçu. Exemple : 25 ou 25,50."); champ.focus(); return; }
+    if (!recu) { info("Indiquez le montant à encaisser. Exemple : 25 ou 25,50."); champ.focus(); return; }
     const du = lignes ? arrondi(lignes.reduce((s, y) => s + y.reste, 0)) : x.montant, trop = arrondi(recu - du), note = Math.min(recu, du);
     if (!lignes && trop < 0) { info(`${x.objet} : ${euros(du)} à payer. Une cotisation ou une carte se note seulement quand elle est payée en entier.`); champ.focus(); return; }
     const parts = lignes && repartir(note, lignes);
