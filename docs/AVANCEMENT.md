@@ -33,8 +33,8 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Mode de paiement des cotisations et caisse du jour : validés et en ligne le 30/12/2026
 - Demandes de paiement avec code QR (repas et équipements) : validées et en ligne le 01/01/2027. L'envoi par e-mail reste inactif tant que le secret MAIL_MOT_DE_PASSE (mot de passe d'application Yahoo) n'est pas dans Supabase ; un essai réel reste à faire
 - Validé et en ligne le 01/01/2027 : paiements reçus (liquide ou banque) notés depuis la caisse pour tout, code QR et signature du membre sur le bulletin
-- En test le 01/01/2027 : montant réellement reçu dans la caisse, avec paiement partiel et acomptes pour les événements (migration 0015)
-- Manuel complété et envoyé aux responsables le 01/01/2027 (à mettre à jour après la validation des acomptes : partie 6)
+- Validé et en ligne le 01/01/2027 : montant à encaisser modifiable dans la caisse, avec paiement partiel et acomptes pour les événements (migration 0015)
+- Manuel complété et envoyé aux responsables le 01/01/2027 ; partie 6 corrigée ensuite pour les acomptes
 - Mot de passe d'application Yahoo bloqué par Yahoo (compte trop récent) : à réessayer vers le 15/01/2027
 - Règles décidées pour l'import : montant exact = reconnu ; trop peu = partiel ou acompte ; trop = différence signalée ; un virement peut couvrir plusieurs choses ; rien n'est noté sans confirmation ; jamais deux fois le même virement
 - Étape suivante prévue : import des virements (fichier CSV de Crelan), dès réception d'un exemple avec des données inventées
