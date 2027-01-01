@@ -31,4 +31,6 @@ Confirmé : le comité fait partie de l'assemblée générale. Les 114 membres s
 - Blocage des commandes après l'envoi du lot et échange de taille : validés et en ligne le 29/12/2026
 - Manuel des responsables envoyé le 29/12/2026
 - Mode de paiement des cotisations et caisse du jour : validés et en ligne le 30/12/2026
-- Étape suivante prévue : e-mails de demande de paiement (repas et équipements) avec code QR, dès que le club a son adresse Gmail
+- Demandes de paiement avec code QR (repas et équipements) : validées et en ligne le 01/01/2027. L'envoi par e-mail reste inactif tant que le secret MAIL_MOT_DE_PASSE (mot de passe d'application Yahoo) n'est pas dans Supabase ; un essai réel reste à faire
+- Validé et en ligne le 01/01/2027 : paiements reçus (liquide ou banque) notés depuis la caisse pour tout, code QR et signature du membre sur le bulletin
+- Étape suivante prévue : import des virements (fichier CSV de Crelan), dès réception d'un exemple avec des données inventées

@@ -103,6 +103,7 @@
         <p id="ev-details" class="lignes"></p>
         <p id="ev-place-libre" class="info" role="status"></p>
         <button type="button" class="principal" id="ev-inscrire">+ Inscrire des personnes</button>
+        <button type="button" id="ev-demandes" class="espace">Demander les paiements par e-mail</button>
         <div class="ligne-annee">
           <h3>Imprimer</h3>
           <label for="li-papier">Papier</label>
@@ -126,6 +127,14 @@
 
     <div id="vue-caisse" hidden>
       <p id="ca-info" class="info" role="status"></p>
+      <h2>Noter un paiement reçu</h2>
+      <p class="aide">Tapez un nom, ou la communication lue sur l'extrait de compte (exemple : SOUPER-0042).</p>
+      <label for="ca-communication">Nom ou communication</label>
+      <input id="ca-communication" type="search" autocomplete="off" maxlength="60">
+      <label for="ca-date-virement">Date du paiement</label>
+      <input id="ca-date-virement" type="date" min="2000-01-01">
+      <p id="ca-virement-info" class="info" role="status"></p>
+      <ul id="ca-virements" class="cartes"></ul>
       <div class="barre"><h2>Caisse du jour</h2></div>
       <label for="ca-date">Date</label>
       <input id="ca-date" type="date" min="2000-01-01">
@@ -149,6 +158,7 @@
       <div id="eq-vue-commandes">
         <div class="barre"><h2>Équipements</h2><button type="button" class="principal" id="eq-nouvelle">+ Commande</button></div>
         <dl id="eq-compteurs" class="compteurs deux"></dl>
+        <button type="button" id="eq-demandes" class="espace">Demander les paiements par e-mail</button>
         <div class="ligne-annee">
           <h3>Imprimer</h3>
           <label for="eq-papier">Papier</label>
@@ -415,6 +425,7 @@
     </fieldset>
     <h3>Tarifs</h3>
     <p class="aide">Mettez 0 si c'est gratuit. Laissez le prix vide s'il n'est pas encore connu.</p>
+    <div class="ligne-tarif titres" aria-hidden="true"><span>Nom du tarif</span><span>Prix (€)</span></div>
     <div id="ev-tarifs"></div>
     <button type="button" id="ev-ajouter-tarif">+ Ajouter un tarif</button>
     <div id="ev-bloc-menus">
@@ -495,6 +506,7 @@
     <div class="actions">
       <button class="principal" id="in-enregistrer">Enregistrer</button>
       <button type="button" id="in-annuler">Annuler</button>
+      <button type="button" id="in-demande">Demander le paiement par e-mail</button>
       <button type="button" id="in-supprimer" class="danger">Désinscrire</button>
     </div>
   </form>
@@ -571,6 +583,26 @@
   </form>
 </dialog>
 
+<dialog id="dp-dialogue" class="moyen" aria-labelledby="dp-titre">
+  <form id="dp-form" novalidate>
+    <h2 id="dp-titre"></h2>
+    <p id="dp-pret" class="avis" hidden>L'envoi par e-mail n'est pas encore activé. Vous pouvez déjà lire les messages et imprimer les demandes.</p>
+    <label for="dp-limite">À payer avant le (facultatif)</label>
+    <input id="dp-limite" type="date" min="2000-01-01">
+    <p id="dp-resume" class="total" role="status"></p>
+    <button type="button" id="dp-tout" class="discret" hidden></button>
+    <ul id="dp-liste" class="cases"></ul>
+    <p id="dp-info" class="info" role="status"></p>
+    <p id="dp-erreur" class="erreur" role="alert"></p>
+    <div class="actions">
+      <button type="button" class="principal" id="dp-envoyer">Envoyer</button>
+      <button type="button" id="dp-essai">M'envoyer un essai</button>
+      <button type="button" id="dp-imprimer">Imprimer</button>
+      <button type="button" id="dp-fermer">Fermer</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="ec-dialogue" class="moyen" aria-labelledby="ec-titre">
   <form id="ec-form" novalidate>
     <h2 id="ec-titre">Échanger la taille</h2>
@@ -606,6 +638,7 @@
     <div class="actions">
       <button type="button" class="principal" id="mb-remettre">Distribuer les articles cochés</button>
       <button type="button" class="principal" id="mb-payer">Noter les articles cochés comme payés</button>
+      <button type="button" id="mb-demande">Demander le paiement par e-mail</button>
       <button type="button" id="mb-nouvelle">+ Nouvelle commande pour ce membre</button>
       <button type="button" id="mb-annuler">Fermer</button>
     </div>
@@ -697,6 +730,7 @@
 </dialog>
 <noscript>Cette application a besoin de JavaScript.</noscript>
 <script src="vendor/supabase-2.121.0.js"></script>
+<script src="vendor/qrcode-generator-2.0.4.js"></script>
 <script src="config.js"></script>
 <script src="outils.js"></script>
 <script src="annees.js"></script>
@@ -706,6 +740,7 @@
 <script src="presences.js"></script>
 <script src="membres.js"></script>
 <script src="listes.js"></script>
+<script src="demandes.js"></script>
 <script src="equipements.js"></script>
 <script src="caisse.js"></script>
 <script src="evenements.js"></script>

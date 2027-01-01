@@ -109,6 +109,7 @@ const Evenements = (() => {
       ? `Une place est libre. Première personne en attente : ${nomComplet(attente[0])}. Ouvrez sa ligne pour l'inscrire.` : "";
     const impayes = Listes.impayes(toutes).length;
     $("li-reservations").disabled = !inscrits.length;
+    $("ev-demandes").disabled = !impayes;
     $("li-attente").hidden = !attente.length;
     $("li-attente").textContent = `Liste d'attente (${attente.length})`;
     $("li-apayer").disabled = !impayes;
@@ -201,6 +202,7 @@ const Evenements = (() => {
     if (!tarifs.length) return erreur($("ev-ajouter-tarif"), "Indiquez au moins un tarif.");
     for (const t of tarifs) {
       if (!t.nom) return erreur(t.champs[0], "Donnez un nom à chaque tarif.");
+      if (t.prix === null && /^[\d\s.,€]+$/.test(t.nom)) return erreur(t.champs[1], `« ${t.nom} » est dans la case du nom. Écrivez un nom à gauche (exemple : Adulte) et le prix à droite.`);
       if (Number.isNaN(t.prix)) return erreur(t.champs[1], "Ce prix n'est pas valide. Exemple : 25 ou 25,50. Laissez vide s'il n'est pas encore connu.");
       if (tarifs.some((u) => u !== t && simple(u.nom) === simple(t.nom))) return erreur(t.champs[0], "Deux tarifs portent le même nom.");
     }
@@ -379,6 +381,7 @@ const Evenements = (() => {
   function ouvrirInscription(i) {
     const ev = courant;
     inOuverte = i;
+    $("in-demande").hidden = i.attente || !ensemble(i).some((x) => !x.attente && !x.paye && x.montant !== 0);
     fi.reset();
     const remplir = (c, options, valeur) => { const s = choix(options, valeur, ""); ci[c].replaceChildren(...s.children); ci[c].value = valeur ?? ""; };
     remplir("tarif", optionsTarif(ev), i.tarif);
@@ -483,7 +486,7 @@ const Evenements = (() => {
     $(dialogue).addEventListener("cancel", (e) => { e.preventDefault(); if (!$(bouton).disabled) quitter(); });
   };
 
-  $("onglet-membres").addEventListener("click", () => vue("membres"));
+  $("onglet-membres").addEventListener("click", () => { vue("membres"); Membres.charger(); });   // un paiement a pu être noté ailleurs
   $("onglet-evenements").addEventListener("click", () => vue("evenements"));
   $("onglet-equipements").addEventListener("click", () => vue("equipements"));
   $("onglet-caisse").addEventListener("click", () => vue("caisse"));
@@ -530,6 +533,13 @@ const Evenements = (() => {
   fi.addEventListener("submit", enregistrerInscription);
   $("in-supprimer").addEventListener("click", supprimerInscription);
   annulable("in-dialogue", "in-annuler", quitterInscription);
+  const demanderPaiements = (seul) => Demandes.ouvrir({ titre: courant.nom, filtre: { evenement_id: courant.id }, seul, apres: charger });
+  $("ev-demandes").addEventListener("click", () => demanderPaiements());
+  $("in-demande").addEventListener("click", async () => {
+    const r = inOuverte.reservation;
+    await quitterInscription();
+    if (!$("in-dialogue").open) demanderPaiements((d) => d.reservation === r);
+  });
 
   return {
     vue,

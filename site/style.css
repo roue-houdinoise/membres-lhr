@@ -98,19 +98,27 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
   .page header { display: flex; min-height: 0; padding: 0 0 5mm; gap: 6mm; background: none; color: #000; }
   .page header img { width: 34mm; }
   .page h1 { flex: 1; font-size: 17pt; text-align: center; text-transform: uppercase; }
-  .cadre { border: 1px solid #000; margin-bottom: 4mm; break-inside: avoid; }
-  .cadre > * { padding: 2.5mm 3mm; min-height: 11mm; overflow-wrap: anywhere; }
+  .cadre { border: 1px solid #000; margin-bottom: 3mm; break-inside: avoid; }
+  .cadre > * { padding: 2mm 3mm; min-height: 9mm; overflow-wrap: anywhere; }
   .trois, .deux { display: grid; }
   .trois { grid-template-columns: 1.1fr 1fr 1fr; }
   .deux { grid-template-columns: 1fr 1fr; }
   .trois > * + *, .deux > * + * { border-left: 1px solid #000; }
-  .cadre > div > div { min-height: 11mm; }
-  .page table { margin-bottom: 4mm; border-collapse: collapse; width: 100%; break-inside: avoid; }
-  .page th, .page td { padding: 2.5mm 3mm; border: 1px solid #000; text-align: left; }
+  .cadre > div > div { min-height: 9mm; }
+  .page table { margin-bottom: 3mm; border-collapse: collapse; width: 100%; break-inside: avoid; }
+  .page th, .page td { padding: 2mm 3mm; border: 1px solid #000; text-align: left; }
   .page th:last-child, .page td:last-child { width: 32mm; text-align: right; }
   .bas > * { min-height: 42mm; }
   .bas span { white-space: pre; }
   .texte { white-space: pre-line; }
+  .cadre .payer > div { min-height: 0; }
+  .signature > div { display: grid; grid-template-columns: 1fr 2fr; min-height: 26mm; }
+  .signature p { grid-column: 1 / -1; margin: 0 0 2mm; }
+  .signature span { white-space: pre; }
+  .payer-qr { display: flex; align-items: center; gap: 3mm; margin-top: 2mm; font-size: 10pt; line-height: 1.25; }
+  .payer-qr .qr { flex: none; width: 34mm; }
+  .payer-qr p { margin: 0 0 1.5mm; }
+  .payer-qr strong { white-space: nowrap; }
   .lettre { font-size: 11.5pt; }
   .lettre p { margin: 0 0 3mm; }
   .lettre ul { margin: 0 0 3mm; padding-left: 6mm; }
@@ -155,6 +163,7 @@ dialog.moyen { width: min(560px, 100vw - 1rem); }
 dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 .ligne-tarif { display: grid; grid-template-columns: 1fr 6rem 46px; gap: .5rem; margin-bottom: .5rem; }
 .ligne-tarif button { padding: 0; }
+.ligne-tarif.titres { margin-bottom: .2rem; color: #55605b; font-size: .95rem; }
 #aj-resultats, .resultats { display: grid; gap: .3rem; margin: .5rem 0; }
 #aj-resultats button, .resultats button { text-align: left; }
 .personne { display: grid; gap: .5rem; margin-top: .7rem; padding: .8rem; background: var(--fond); border-radius: 10px; }
@@ -197,6 +206,12 @@ dialog h3 { margin: 1rem 0 .3rem; color: var(--vert); font-size: 1rem; }
 /* Équipements */
 .onglets.sous [aria-pressed="true"] { background: #fff; color: var(--vert); border-width: 2px; }
 .espace { margin: .6rem 0; }
+.avis { padding: .7rem 1rem; background: #fef3c7; border-radius: 8px; }
+#dp-liste input[type="email"] { margin: 0 0 .5rem; }
+#dp-liste details { margin: 0 0 .6rem; }
+#dp-liste summary { padding: .4rem .2rem; color: var(--vert); cursor: pointer; }
+#dp-liste li:not(:has(> span)) { display: block; padding: 0; }
+@media print { .demande .qr { display: block; width: 62mm; margin: 2mm auto 4mm; } .demande .destinataire { font-size: 13pt; font-weight: 700; } .demande p { margin-top: 3mm; } }
 #lc-form :disabled { background: #eef1ef; color: #55605b; opacity: 1; }
 #vue-equipements [hidden], dialog [hidden] { display: none; }
 .bas-case { align-self: end; margin-top: .6rem; }
